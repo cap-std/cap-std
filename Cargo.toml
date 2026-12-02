@@ -4,7 +4,6 @@ description = "Capability-based version of the Rust standard library"
 publish = false
 exclude = ["/.*"]
 version.workspace = true
-authors.workspace = true
 license.workspace = true
 repository.workspace = true
 edition.workspace = true
@@ -69,11 +68,6 @@ members = [
 
 [workspace.package]
 version = "4.0.3"
-authors = [
-    "Dan Gohman <dev@sunfishcode.online>",
-    "Jakub Konka <kubkon@jakubkonka.com>",
-    "Josh Triplett <josh@joshtriplett.org>",
-]
 license = "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT"
 repository = "https://github.com/cap-std/cap-std"
 edition = "2021"

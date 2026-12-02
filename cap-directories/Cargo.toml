@@ -4,7 +4,6 @@ description = "Capability-based standard directories for config, cache and other
 keywords = ["app_dirs", "path", "folder", "xdg", "basedir"]
 categories = ["filesystem"]
 version.workspace = true
-authors.workspace = true
 license.workspace = true
 repository.workspace = true
 edition.workspace = true

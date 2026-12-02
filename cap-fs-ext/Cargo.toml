@@ -4,7 +4,6 @@ description = "Extension traits for `Dir`, `File`, etc."
 keywords = ["filesystem"]
 categories = ["filesystem"]
 version.workspace = true
-authors.workspace = true
 license.workspace = true
 repository.workspace = true
 edition.workspace = true
