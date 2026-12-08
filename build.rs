@@ -4,6 +4,9 @@ use std::io::Write;
 fn main() {
     use_feature_or_nothing("io_error_uncategorized");
     use_feature_or_nothing("windows_by_handle"); // https://github.com/rust-lang/rust/issues/63010
+    if has_feature("test") {
+        use_feature("has_unstable_test");
+    }
 
     // Don't rerun this on changes other than build.rs, as we only depend on
     // the rustc version.
