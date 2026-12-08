@@ -117,11 +117,11 @@ fn check_remove_dir(
                 path.display()
             ),
             Err(e) => match e.kind() {
-                io::ErrorKind::NotADirectory => assert!(!unchecked_metadata.is_dir()),
-                io::ErrorKind::DirectoryNotEmpty => (),
-                io::ErrorKind::PermissionDenied
-                | io::ErrorKind::InvalidInput // `remove_dir(".")` apparently returns `EINVAL`
-                | io::ErrorKind::Other => (),
+                NotADirectory => assert!(!unchecked_metadata.is_dir()),
+                DirectoryNotEmpty => (),
+                PermissionDenied
+                | InvalidInput // `remove_dir(".")` apparently returns `EINVAL`
+                | Other => (),
                 _ => panic!(
                     "unexpected error remove_dir'ing start='{:?}', path='{}': {:?}",
                     start,
@@ -133,7 +133,7 @@ fn check_remove_dir(
         Err(_unchecked_error) => match &result {
             Ok(()) => (),
             Err(result_error) => match result_error.kind() {
-                io::ErrorKind::PermissionDenied => (),
+                PermissionDenied => (),
                 _ => {
                     /* TODO: Check error messages.
                     assert_eq!(result_error.to_string(), unchecked_error.to_string());

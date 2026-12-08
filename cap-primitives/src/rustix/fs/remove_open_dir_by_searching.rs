@@ -16,7 +16,7 @@ pub(crate) fn remove_open_dir_by_searching(dir: fs::File) -> io::Result<()> {
         // process removes a different directory in the same parent.
         let same = match child.is_same_file(&metadata) {
             Ok(same) => same,
-            Err(err) if err.kind() == std::io::ErrorKind::NotFound => false,
+            Err(err) if err.kind() == io::ErrorKind::NotFound => false,
             Err(err) => Err(err)?,
         };
 

@@ -282,82 +282,82 @@ pub trait MetadataExt {
 impl MetadataExt for Metadata {
     #[inline]
     fn dev(&self) -> u64 {
-        crate::fs::MetadataExt::dev(&self.ext)
+        MetadataExt::dev(&self.ext)
     }
 
     #[inline]
     fn ino(&self) -> u64 {
-        crate::fs::MetadataExt::ino(&self.ext)
+        MetadataExt::ino(&self.ext)
     }
 
     #[inline]
     fn mode(&self) -> u32 {
-        crate::fs::MetadataExt::mode(&self.ext)
+        MetadataExt::mode(&self.ext)
     }
 
     #[inline]
     fn nlink(&self) -> u64 {
-        crate::fs::MetadataExt::nlink(&self.ext)
+        MetadataExt::nlink(&self.ext)
     }
 
     #[inline]
     fn uid(&self) -> u32 {
-        crate::fs::MetadataExt::uid(&self.ext)
+        MetadataExt::uid(&self.ext)
     }
 
     #[inline]
     fn gid(&self) -> u32 {
-        crate::fs::MetadataExt::gid(&self.ext)
+        MetadataExt::gid(&self.ext)
     }
 
     #[inline]
     fn rdev(&self) -> u64 {
-        crate::fs::MetadataExt::rdev(&self.ext)
+        MetadataExt::rdev(&self.ext)
     }
 
     #[inline]
     fn size(&self) -> u64 {
-        crate::fs::MetadataExt::size(&self.ext)
+        MetadataExt::size(&self.ext)
     }
 
     #[inline]
     fn atime(&self) -> i64 {
-        crate::fs::MetadataExt::atime(&self.ext)
+        MetadataExt::atime(&self.ext)
     }
 
     #[inline]
     fn atime_nsec(&self) -> i64 {
-        crate::fs::MetadataExt::atime_nsec(&self.ext)
+        MetadataExt::atime_nsec(&self.ext)
     }
 
     #[inline]
     fn mtime(&self) -> i64 {
-        crate::fs::MetadataExt::mtime(&self.ext)
+        MetadataExt::mtime(&self.ext)
     }
 
     #[inline]
     fn mtime_nsec(&self) -> i64 {
-        crate::fs::MetadataExt::mtime_nsec(&self.ext)
+        MetadataExt::mtime_nsec(&self.ext)
     }
 
     #[inline]
     fn ctime(&self) -> i64 {
-        crate::fs::MetadataExt::ctime(&self.ext)
+        MetadataExt::ctime(&self.ext)
     }
 
     #[inline]
     fn ctime_nsec(&self) -> i64 {
-        crate::fs::MetadataExt::ctime_nsec(&self.ext)
+        MetadataExt::ctime_nsec(&self.ext)
     }
 
     #[inline]
     fn blksize(&self) -> u64 {
-        crate::fs::MetadataExt::blksize(&self.ext)
+        MetadataExt::blksize(&self.ext)
     }
 
     #[inline]
     fn blocks(&self) -> u64 {
-        crate::fs::MetadataExt::blocks(&self.ext)
+        MetadataExt::blocks(&self.ext)
     }
 }
 
@@ -365,17 +365,17 @@ impl MetadataExt for Metadata {
 impl MetadataExt for Metadata {
     #[inline]
     fn dev(&self) -> u64 {
-        crate::fs::MetadataExt::dev(&self.ext)
+        MetadataExt::dev(&self.ext)
     }
 
     #[inline]
     fn ino(&self) -> u64 {
-        crate::fs::MetadataExt::ino(&self.ext)
+        MetadataExt::ino(&self.ext)
     }
 
     #[inline]
     fn nlink(&self) -> u64 {
-        crate::fs::MetadataExt::nlink(&self.ext)
+        MetadataExt::nlink(&self.ext)
     }
 }
 

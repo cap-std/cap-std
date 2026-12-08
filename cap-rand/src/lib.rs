@@ -184,7 +184,7 @@ pub fn std_rng_from_os_rng(ambient_authority: AmbientAuthority) -> rngs::StdRng 
 #[inline]
 pub fn random<T>(ambient_authority: AmbientAuthority) -> T
 where
-    crate::distr::StandardUniform: crate::distr::Distribution<T>,
+    distr::StandardUniform: distr::Distribution<T>,
 {
     let _ = ambient_authority;
     rand::random()

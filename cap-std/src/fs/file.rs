@@ -522,41 +522,37 @@ impl crate::fs::FileExt for File {
     }
 
     #[inline]
-    fn fdstat_set_flags(&self, flags: u16) -> std::result::Result<(), io::Error> {
+    fn fdstat_set_flags(&self, flags: u16) -> Result<(), io::Error> {
         std::os::wasi::fs::FileExt::fdstat_set_flags(&self.std, flags)
     }
 
     #[inline]
-    fn fdstat_set_rights(
-        &self,
-        rights: u64,
-        inheriting: u64,
-    ) -> std::result::Result<(), io::Error> {
+    fn fdstat_set_rights(&self, rights: u64, inheriting: u64) -> Result<(), io::Error> {
         std::os::wasi::fs::FileExt::fdstat_set_rights(&self.std, rights, inheriting)
     }
 
     #[inline]
-    fn advise(&self, offset: u64, len: u64, advice: u8) -> std::result::Result<(), io::Error> {
+    fn advise(&self, offset: u64, len: u64, advice: u8) -> Result<(), io::Error> {
         std::os::wasi::fs::FileExt::advise(&self.std, offset, len, advice)
     }
 
     #[inline]
-    fn allocate(&self, offset: u64, len: u64) -> std::result::Result<(), io::Error> {
+    fn allocate(&self, offset: u64, len: u64) -> Result<(), io::Error> {
         std::os::wasi::fs::FileExt::allocate(&self.std, offset, len)
     }
 
     #[inline]
-    fn create_directory<P: AsRef<Path>>(&self, dir: P) -> std::result::Result<(), io::Error> {
+    fn create_directory<P: AsRef<Path>>(&self, dir: P) -> Result<(), io::Error> {
         std::os::wasi::fs::FileExt::create_directory(&self.std, dir)
     }
 
     #[inline]
-    fn remove_file<P: AsRef<Path>>(&self, path: P) -> std::result::Result<(), io::Error> {
+    fn remove_file<P: AsRef<Path>>(&self, path: P) -> Result<(), io::Error> {
         std::os::wasi::fs::FileExt::remove_file(&self.std, path)
     }
 
     #[inline]
-    fn remove_directory<P: AsRef<Path>>(&self, path: P) -> std::result::Result<(), io::Error> {
+    fn remove_directory<P: AsRef<Path>>(&self, path: P) -> Result<(), io::Error> {
         std::os::wasi::fs::FileExt::remove_directory(&self.std, path)
     }
 }

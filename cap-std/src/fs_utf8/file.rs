@@ -520,43 +520,39 @@ impl crate::fs::FileExt for File {
     }
 
     #[inline]
-    fn fdstat_set_flags(&self, flags: u16) -> std::result::Result<(), io::Error> {
+    fn fdstat_set_flags(&self, flags: u16) -> Result<(), io::Error> {
         self.cap_std.fdstat_set_flags(flags)
     }
 
     #[inline]
-    fn fdstat_set_rights(
-        &self,
-        rights: u64,
-        inheriting: u64,
-    ) -> std::result::Result<(), io::Error> {
+    fn fdstat_set_rights(&self, rights: u64, inheriting: u64) -> Result<(), io::Error> {
         self.cap_std.fdstat_set_rights(rights, inheriting)
     }
 
     #[inline]
-    fn advise(&self, offset: u64, len: u64, advice: u8) -> std::result::Result<(), io::Error> {
+    fn advise(&self, offset: u64, len: u64, advice: u8) -> Result<(), io::Error> {
         self.cap_std.advise(offset, len, advice)
     }
 
     #[inline]
-    fn allocate(&self, offset: u64, len: u64) -> std::result::Result<(), io::Error> {
+    fn allocate(&self, offset: u64, len: u64) -> Result<(), io::Error> {
         self.cap_std.allocate(offset, len)
     }
 
     #[inline]
-    fn create_directory<P: AsRef<Path>>(&self, path: P) -> std::result::Result<(), io::Error> {
+    fn create_directory<P: AsRef<Path>>(&self, path: P) -> Result<(), io::Error> {
         let path = path.as_ref();
         self.cap_std.create_directory(path)
     }
 
     #[inline]
-    fn remove_file<P: AsRef<Path>>(&self, path: P) -> std::result::Result<(), io::Error> {
+    fn remove_file<P: AsRef<Path>>(&self, path: P) -> Result<(), io::Error> {
         let path = path.as_ref();
         self.cap_std.remove_file(path)
     }
 
     #[inline]
-    fn remove_directory<P: AsRef<Path>>(&self, path: P) -> std::result::Result<(), io::Error> {
+    fn remove_directory<P: AsRef<Path>>(&self, path: P) -> Result<(), io::Error> {
         let path = path.as_ref();
         self.cap_std.remove_directory(path)
     }

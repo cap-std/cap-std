@@ -39,14 +39,14 @@ impl SystemTime {
         if cfg!(emulate_second_only_system) {
             match std.duration_since(time::SystemTime::UNIX_EPOCH) {
                 Ok(duration) => {
-                    let secs = time::Duration::from_secs(duration.as_secs());
+                    let secs = Duration::from_secs(duration.as_secs());
                     Self {
                         std: time::SystemTime::UNIX_EPOCH.checked_add(secs).unwrap(),
                     }
                 }
                 Err(_) => {
                     let duration = time::SystemTime::UNIX_EPOCH.duration_since(std).unwrap();
-                    let secs = time::Duration::from_secs(duration.as_secs());
+                    let secs = Duration::from_secs(duration.as_secs());
                     Self {
                         std: time::SystemTime::UNIX_EPOCH.checked_sub(secs).unwrap(),
                     }

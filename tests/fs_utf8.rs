@@ -11,7 +11,7 @@ use std::io::prelude::*;
 
 use camino::{Utf8Path as Path, Utf8PathBuf as PathBuf};
 use cap_std::ambient_authority;
-use cap_std::fs_utf8::{self as fs, Dir, OpenOptions};
+use cap_std::fs_utf8::{Dir, OpenOptions};
 use std::io::{self, ErrorKind, SeekFrom};
 use std::str;
 use std::sync::Arc;
@@ -335,18 +335,18 @@ fn file_test_io_read_write_at() {
     ignore
 )]
 fn set_get_unix_permissions() {
-    use cap_std::fs::PermissionsExt;
+    use cap_std::fs::{Permissions, PermissionsExt};
 
     let tmpdir = tmpdir();
     let filename = "set_get_unix_permissions";
     check!(tmpdir.create_dir(filename));
     let mask = 0o7777;
 
-    check!(tmpdir.set_permissions(filename, fs::Permissions::from_mode(0)));
+    check!(tmpdir.set_permissions(filename, Permissions::from_mode(0)));
     let metadata0 = check!(tmpdir.metadata(filename));
     assert_eq!(mask & metadata0.permissions().mode(), 0);
 
-    check!(tmpdir.set_permissions(filename, fs::Permissions::from_mode(0o1777)));
+    check!(tmpdir.set_permissions(filename, Permissions::from_mode(0o1777)));
     let metadata1 = check!(tmpdir.metadata(filename));
     #[cfg(any(all(unix, not(target_os = "vxworks")), target_os = "wasi"))]
     assert_eq!(mask & metadata1.permissions().mode(), 0o1777);
@@ -510,7 +510,7 @@ fn file_create_new_already_exists_error() {
     let file = "file_create_new_error_exists";
     check!(tmpdir.create(file));
     let e = tmpdir
-        .open_with(file, &fs::OpenOptions::new().write(true).create_new(true))
+        .open_with(file, &OpenOptions::new().write(true).create_new(true))
         .unwrap_err();
     assert_eq!(e.kind(), ErrorKind::AlreadyExists);
 }
@@ -1628,7 +1628,7 @@ fn create_dir_long_paths() {
     let path = Path::new("");
     assert_eq!(
         tmpdir.canonicalize(path).unwrap_err().kind(),
-        std::io::ErrorKind::NotFound
+        ErrorKind::NotFound
     );
 }
 
@@ -1659,9 +1659,9 @@ fn test_invalid_utf8() {
     // On some OS's, it's not possible to create files with invalid paths.
     // If it is, test that we do the right thing with them.
     if let Ok(_) = std::fs::File::create(invalid_path) {
-        let cap_dir = cap_std::fs_utf8::Dir::open_ambient_dir(
+        let cap_dir = Dir::open_ambient_dir(
             Utf8Path::from_path(dir.path()).unwrap(),
-            cap_std::ambient_authority(),
+            ambient_authority(),
         )
         .unwrap();
 

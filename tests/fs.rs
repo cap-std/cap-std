@@ -9,7 +9,7 @@ mod sys_common;
 use std::io::prelude::*;
 
 use cap_std::ambient_authority;
-use cap_std::fs::{self, Dir, OpenOptions};
+use cap_std::fs::{Dir, OpenOptions};
 use std::io::{self, ErrorKind, SeekFrom};
 use std::path::{Path, PathBuf};
 use std::str;
@@ -334,18 +334,18 @@ fn file_test_io_read_write_at() {
     ignore
 )]
 fn set_get_unix_permissions() {
-    use cap_std::fs::PermissionsExt;
+    use cap_std::fs::{Permissions, PermissionsExt};
 
     let tmpdir = tmpdir();
     let filename = "set_get_unix_permissions";
     check!(tmpdir.create_dir(filename));
     let mask = 0o7777;
 
-    check!(tmpdir.set_permissions(filename, fs::Permissions::from_mode(0)));
+    check!(tmpdir.set_permissions(filename, Permissions::from_mode(0)));
     let metadata0 = check!(tmpdir.metadata(filename));
     assert_eq!(mask & metadata0.permissions().mode(), 0);
 
-    check!(tmpdir.set_permissions(filename, fs::Permissions::from_mode(0o1777)));
+    check!(tmpdir.set_permissions(filename, Permissions::from_mode(0o1777)));
     let metadata1 = check!(tmpdir.metadata(filename));
     #[cfg(any(all(unix, not(target_os = "vxworks")), target_os = "wasi"))]
     assert_eq!(mask & metadata1.permissions().mode(), 0o1777);
@@ -507,7 +507,7 @@ fn file_create_new_via_openoptions_already_exists_error() {
     let file = "file_create_new_error_exists";
     check!(tmpdir.create(file));
     let e = tmpdir
-        .open_with(file, &fs::OpenOptions::new().write(true).create_new(true))
+        .open_with(file, &OpenOptions::new().write(true).create_new(true))
         .unwrap_err();
     assert_eq!(e.kind(), ErrorKind::AlreadyExists);
 }
@@ -1641,7 +1641,7 @@ fn create_dir_long_paths() {
     let path = Path::new("");
     assert_eq!(
         tmpdir.canonicalize(path).unwrap_err().kind(),
-        std::io::ErrorKind::NotFound
+        ErrorKind::NotFound
     );
 }
 

@@ -103,8 +103,8 @@ fn check_remove_file(
             path.display()
         ),
         (Err(e), Ok(unchecked_metadata)) => match e.kind() {
-            io::ErrorKind::IsADirectory => assert!(unchecked_metadata.is_dir()),
-            io::ErrorKind::PermissionDenied => (),
+            IsADirectory => assert!(unchecked_metadata.is_dir()),
+            PermissionDenied => (),
             _ => panic!(
                 "unexpected error removing file start='{:?}', path='{}': {:?}",
                 start,
@@ -114,7 +114,7 @@ fn check_remove_file(
         },
         (Ok(()), Err(_unchecked_error)) => (),
         (Err(result_error), Err(_unchecked_error)) => match result_error.kind() {
-            io::ErrorKind::PermissionDenied => (),
+            PermissionDenied => (),
             _ => {
                 /* TODO: Check error messages.
                 assert_eq!(result_error.to_string(), unchecked_error.to_string());

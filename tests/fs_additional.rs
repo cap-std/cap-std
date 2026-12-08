@@ -471,7 +471,7 @@ fn check_dot_access_ambient() {
 
     let dir = tempfile::tempdir().unwrap();
 
-    let mut options = std::fs::DirBuilder::new();
+    let mut options = fs::DirBuilder::new();
     options.mode(0o477);
     check!(options.create(dir.path().join("dir")));
 
@@ -620,7 +620,7 @@ fn dir_searchable_unreadable_ambient() {
 
     let dir = tempfile::tempdir().unwrap();
 
-    let mut options = std::fs::DirBuilder::new();
+    let mut options = fs::DirBuilder::new();
     options.mode(0o333);
     check!(options.create(dir.path().join("dir")));
     check!(options.create(dir.path().join("dir/writeable_subdir")));
@@ -935,7 +935,7 @@ fn reopen_fd() {
     use io_lifetimes::AsFilelike;
     let tmpdir = tmpdir();
     check!(tmpdir.create_dir("subdir"));
-    let tmpdir2 = check!(cap_std::fs::Dir::reopen_dir(&tmpdir.as_filelike()));
+    let tmpdir2 = check!(Dir::reopen_dir(&tmpdir.as_filelike()));
     assert!(tmpdir2.exists("subdir"));
 }
 

@@ -90,3 +90,4 @@ unexpected_cfgs = { level = "deny", check-cfg = ["cfg(racy_asserts)", "cfg(emula
 unfulfilled_lint_expectations = "deny"
 unit_bindings = "deny"
 unsafe_op_in_unsafe_fn = "deny"
+unused_qualifications = "deny"

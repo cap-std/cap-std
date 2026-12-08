@@ -50,11 +50,7 @@ impl Pool {
     /// # Ambient Authority
     ///
     /// This function allows ambient access to any IP address.
-    pub fn insert_socket_addr(
-        &mut self,
-        addr: net::SocketAddr,
-        ambient_authority: AmbientAuthority,
-    ) {
+    pub fn insert_socket_addr(&mut self, addr: SocketAddr, ambient_authority: AmbientAuthority) {
         self.cap.insert_socket_addr(addr, ambient_authority)
     }
 
