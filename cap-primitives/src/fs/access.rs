@@ -63,7 +63,7 @@ fn check_access(
     match (map_result(result), map_result(unchecked)) {
         (Ok(()), Ok(())) => {}
 
-        (Err((PermissionDenied, message)), _) => {
+        (Err((PermissionDenied, _)), _) => {
             // TODO: Check that access in the no-follow case got the right
             // error.
         }

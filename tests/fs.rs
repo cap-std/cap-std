@@ -14,7 +14,6 @@ use std::io::{self, ErrorKind, SeekFrom};
 use std::path::{Path, PathBuf};
 use std::str;
 use std::sync::Arc;
-#[cfg(not(racy_asserts))] // racy asserts are racy
 use std::thread;
 use std::time::{Duration, Instant};
 use sys_common::io::{TempDir, tmpdir};
