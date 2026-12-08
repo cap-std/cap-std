@@ -7,10 +7,7 @@ use std::path::Path;
 use std::{fs, io};
 #[cfg(racy_asserts)]
 use {
-    crate::fs::{
-        FollowSymlinks, Metadata, manually, map_result, path_requires_dir, rename_unchecked,
-        stat_unchecked,
-    },
+    crate::fs::{FollowSymlinks, Metadata, manually, map_result, rename_unchecked, stat_unchecked},
     std::path::PathBuf,
 };
 
@@ -142,16 +139,17 @@ fn check_rename(
 }
 
 #[cfg(racy_asserts)]
+#[cfg_attr(windows, expect(unused_mut))]
 fn canonicalize_for_rename(start: &fs::File, path: &Path) -> io::Result<PathBuf> {
     let mut canon = manually::canonicalize_with(start, path, FollowSymlinks::No)?;
 
     // Rename on paths ending in `.` or `/.` fails due to the directory already
     // being open. Ensure that this happens on the canonical paths too.
     #[cfg(not(windows))]
-    if path_requires_dir(path) {
+    if crate::fs::path_requires_dir(path) {
         canon = append_dir_suffix(path.to_path_buf());
 
-        assert!(path_requires_dir(&canon));
+        assert!(crate::fs::path_requires_dir(&canon));
     }
 
     Ok(canon)

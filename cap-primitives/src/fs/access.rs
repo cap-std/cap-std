@@ -2,7 +2,7 @@
 
 use crate::fs::{FollowSymlinks, access_impl};
 #[cfg(racy_asserts)]
-use crate::fs::{access_unchecked, file_path};
+use crate::fs::{access_unchecked, map_result};
 use std::path::Path;
 use std::{fs, io};
 
@@ -60,10 +60,10 @@ fn check_access(
 ) {
     use io::ErrorKind::*;
 
-    match (map_result(result), map_result(stat)) {
+    match (map_result(result), map_result(unchecked)) {
         (Ok(()), Ok(())) => {}
 
-        (Err((PermissionDenied, message)), _) => {
+        (Err((PermissionDenied, _)), _) => {
             // TODO: Check that access in the no-follow case got the right
             // error.
         }

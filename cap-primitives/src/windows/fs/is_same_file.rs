@@ -1,5 +1,5 @@
 use crate::fs::ImplMetadataExt;
-#[cfg(windows_by_handle)]
+#[cfg(any(windows_by_handle, racy_asserts))]
 use crate::fs::Metadata;
 use std::{fs, io};
 
@@ -20,22 +20,9 @@ pub(crate) fn is_same_file_metadata(a: &Metadata, b: &Metadata) -> io::Result<bo
 }
 
 /// Determine if `a` and `b` definitely refer to different inodes.
-///
-/// This is similar to `is_same_file`, but is conservative, and doesn't depend
-/// on nightly-only features.
 #[cfg(racy_asserts)]
 pub(crate) fn is_different_file(a: &fs::File, b: &fs::File) -> io::Result<bool> {
-    #[cfg(windows_by_handle)]
-    {
-        is_same_file(a, b).map(|same| !same)
-    }
-
-    #[cfg(not(windows_by_handle))]
-    {
-        let a_metadata = Metadata::from_std(a.metadata()?);
-        let b_metadata = Metadata::from_std(b.metadata()?);
-        is_different_file_metadata(&a_metadata, &b_metadata)
-    }
+    is_same_file(a, b).map(|same| !same)
 }
 
 /// Determine if `a` and `b` are metadata for definitely different inodes.
