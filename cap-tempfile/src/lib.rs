@@ -243,7 +243,7 @@ pub fn tempdir_in(dir: &Dir) -> io::Result<TempDir> {
 /// On success, the result of the function call along with the provided name is
 /// returned.
 pub(crate) fn retry_with_name_ignoring<F, T>(
-    err: std::io::ErrorKind,
+    err: io::ErrorKind,
     mut f: F,
 ) -> io::Result<(T, String)>
 where
@@ -257,7 +257,7 @@ where
             Err(e) => return Err(e),
         }
     }
-    Err(std::io::Error::new(err, "too many temporary files exist"))
+    Err(io::Error::new(err, "too many temporary files exist"))
 }
 
 #[test]

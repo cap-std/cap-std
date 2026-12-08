@@ -752,8 +752,8 @@ impl Dir {
     /// code which has invoked `openat(..., O_DIRECTORY)` external to this
     /// crate.
     pub fn reopen_dir<Filelike: AsFilelike>(dir: &Filelike) -> io::Result<Self> {
-        cap_primitives::fs::open_dir(
-            &dir.as_filelike_view::<std::fs::File>(),
+        open_dir(
+            &dir.as_filelike_view::<fs::File>(),
             std::path::Component::CurDir.as_ref(),
         )
         .map(Self::from_std_file)

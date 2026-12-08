@@ -122,7 +122,7 @@ fn symlink_junction_inner(original: &Path, dir: &Dir, junction: &Path) -> io::Re
             // rather than hit any UB (admittedly this arithmetic should work
             // out so that this isn't necessary)
             let buf_len_bytes = usize::try_from(data_end.byte_offset_from(buf_start)).unwrap();
-            let buf_len_wchars = buf_len_bytes / core::mem::size_of::<libc::wchar_t>();
+            let buf_len_wchars = buf_len_bytes / size_of::<libc::wchar_t>();
             core::slice::from_raw_parts_mut(buf_start, buf_len_wchars)
         };
         // FIXME: this conversion is very hacky
@@ -203,7 +203,7 @@ fn symlink_junction_inner_utf8(
             // rather than hit any UB (admittedly this arithmetic should work
             // out so that this isn't necessary)
             let buf_len_bytes = usize::try_from(data_end.byte_offset_from(buf_start)).unwrap();
-            let buf_len_wchars = buf_len_bytes / core::mem::size_of::<libc::wchar_t>();
+            let buf_len_wchars = buf_len_bytes / size_of::<libc::wchar_t>();
             core::slice::from_raw_parts_mut(buf_start, buf_len_wchars)
         };
         // FIXME: this conversion is very hacky

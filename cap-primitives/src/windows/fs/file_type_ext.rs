@@ -81,7 +81,7 @@ impl ImplFileTypeExt {
 }
 
 #[doc(hidden)]
-impl crate::fs::_WindowsFileTypeExt for crate::fs::FileType {
+impl crate::fs::_WindowsFileTypeExt for FileType {
     #[inline]
     fn is_block_device(&self) -> bool {
         false

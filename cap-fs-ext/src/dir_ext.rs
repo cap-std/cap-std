@@ -602,7 +602,7 @@ impl DirExtUtf8 for cap_std::fs_utf8::Dir {
 
 #[cfg(all(feature = "std", feature = "fs_utf8"))]
 #[cfg(not(feature = "arf_strings"))]
-fn from_utf8<'a>(path: &'a Utf8Path) -> io::Result<&'a std::path::Path> {
+fn from_utf8<'a>(path: &'a Utf8Path) -> io::Result<&'a Path> {
     Ok(path.as_std_path())
 }
 

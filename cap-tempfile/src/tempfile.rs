@@ -309,7 +309,7 @@ mod test {
         if os_supports_unlinked_tmp(&td) {
             let mut tf = TempFile::new_anonymous(&td).unwrap();
             tf.write_all(b"hello world, I'm anonymous").unwrap();
-            tf.seek(std::io::SeekFrom::Start(0)).unwrap();
+            tf.seek(io::SeekFrom::Start(0)).unwrap();
             let mut buf = String::new();
             tf.read_to_string(&mut buf).unwrap();
             assert_eq!(&buf, "hello world, I'm anonymous");

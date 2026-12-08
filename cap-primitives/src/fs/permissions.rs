@@ -111,19 +111,19 @@ pub trait PermissionsExt {
 impl PermissionsExt for Permissions {
     #[inline]
     fn mode(&self) -> u32 {
-        crate::fs::PermissionsExt::mode(&self.ext)
+        PermissionsExt::mode(&self.ext)
     }
 
     #[inline]
     fn set_mode(&mut self, mode: u32) {
-        crate::fs::PermissionsExt::set_mode(&mut self.ext, mode)
+        PermissionsExt::set_mode(&mut self.ext, mode)
     }
 
     #[inline]
     fn from_mode(mode: u32) -> Self {
         Self {
             readonly: ImplPermissionsExt::readonly(mode as RawMode),
-            ext: crate::fs::PermissionsExt::from_mode(mode),
+            ext: PermissionsExt::from_mode(mode),
         }
     }
 }

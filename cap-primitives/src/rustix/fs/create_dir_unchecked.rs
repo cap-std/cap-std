@@ -8,10 +8,10 @@ use std::{fs, io};
 pub(crate) fn create_dir_unchecked(
     start: &fs::File,
     path: &Path,
-    options: &DirOptions,
+    _options: &DirOptions,
 ) -> io::Result<()> {
     #[cfg(not(target_os = "wasi"))]
-    let raw_mode = options.ext.mode as RawMode;
+    let raw_mode = _options.ext.mode as RawMode;
     #[cfg(target_os = "wasi")]
     let raw_mode = 0;
 

@@ -63,7 +63,7 @@ fn open_to_and_set_permissions(
 fn open_to_and_set_permissions(
     start: &fs::File,
     path: &Path,
-    reader_metadata: fs::Metadata,
+    _reader_metadata: fs::Metadata,
 ) -> io::Result<(fs::File, fs::Metadata)> {
     let writer = open(
         start,

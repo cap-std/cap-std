@@ -128,7 +128,7 @@ pub unsafe fn CreateFileAtW(
     // `NtCreateFile` that assume a NUL terminator. Any such software is buggy and should have a CVE
     // reported on it.
     let byte_length = if let Some((&0, name)) = lpfilename.split_last() {
-        mem::size_of_val(name)
+        size_of_val(name)
     } else {
         unsafe {
             SetLastError(ERROR_INVALID_PARAMETER);
@@ -170,7 +170,7 @@ pub unsafe fn CreateFileAtW(
 
     // Compute the `objectattributes` argument to `NtCreateFile`.
     let mut objectattributes = unsafe { mem::zeroed::<OBJECT_ATTRIBUTES>() };
-    objectattributes.Length = mem::size_of::<OBJECT_ATTRIBUTES>() as _;
+    objectattributes.Length = size_of::<OBJECT_ATTRIBUTES>() as _;
     objectattributes.RootDirectory = dir;
     objectattributes.ObjectName = &mut unicode_string;
     objectattributes.Attributes = attributes;
@@ -186,7 +186,7 @@ pub unsafe fn CreateFileAtW(
     let mut qos;
     if dwflagsandattributes & SECURITY_SQOS_PRESENT != 0 {
         qos = unsafe { mem::zeroed::<SECURITY_QUALITY_OF_SERVICE>() };
-        qos.Length = mem::size_of::<SECURITY_QUALITY_OF_SERVICE>() as _;
+        qos.Length = size_of::<SECURITY_QUALITY_OF_SERVICE>() as _;
         qos.ImpersonationLevel = ((dwflagsandattributes >> 16) & 0x3) as _;
         qos.ContextTrackingMode = if dwflagsandattributes & SECURITY_CONTEXT_TRACKING != 0 {
             SECURITY_DYNAMIC_TRACKING

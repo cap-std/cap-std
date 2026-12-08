@@ -111,11 +111,7 @@ impl Pool {
     /// # Ambient Authority
     ///
     /// This function allows ambient access to any IP address.
-    pub fn insert_ip_net_port_any(
-        &mut self,
-        ip_net: ipnet::IpNet,
-        ambient_authority: AmbientAuthority,
-    ) {
+    pub fn insert_ip_net_port_any(&mut self, ip_net: IpNet, ambient_authority: AmbientAuthority) {
         self.insert_ip_net_port_range(ip_net, 0, None, ambient_authority)
     }
 
@@ -130,7 +126,7 @@ impl Pool {
     /// This function allows ambient access to any IP address.
     pub fn insert_ip_net_port_range(
         &mut self,
-        ip_net: ipnet::IpNet,
+        ip_net: IpNet,
         ports_start: u16,
         ports_end: Option<u16>,
         ambient_authority: AmbientAuthority,
@@ -149,12 +145,7 @@ impl Pool {
     /// # Ambient Authority
     ///
     /// This function allows ambient access to any IP address.
-    pub fn insert_ip_net(
-        &mut self,
-        ip_net: ipnet::IpNet,
-        port: u16,
-        ambient_authority: AmbientAuthority,
-    ) {
+    pub fn insert_ip_net(&mut self, ip_net: IpNet, port: u16, ambient_authority: AmbientAuthority) {
         self.insert_ip_net_port_range(ip_net, port, port.checked_add(1), ambient_authority)
     }
 
@@ -177,7 +168,7 @@ pub const NO_SOCKET_ADDRS: &[net::SocketAddr] = &[];
 /// Return an error for reporting that no socket addresses were available.
 #[cold]
 pub fn no_socket_addrs() -> io::Error {
-    std::net::TcpListener::bind(NO_SOCKET_ADDRS).unwrap_err()
+    net::TcpListener::bind(NO_SOCKET_ADDRS).unwrap_err()
 }
 
 #[test]
