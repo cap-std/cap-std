@@ -1,6 +1,7 @@
 //! Microbenchmarks for `cap_std`. These have pathological behavior and are
 //! not representative of typical real-world use cases.
 
+#![cfg(has_unstable_test)]
 #![feature(test)]
 
 extern crate test;
