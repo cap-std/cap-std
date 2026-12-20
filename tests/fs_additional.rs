@@ -1514,7 +1514,17 @@ fn trailing_slash_symlink_more() {
 
 /// Opening a file through a directory that has search (`x`) permission but
 /// no read permission works with `std::fs`, so it should work here too.
-#[cfg(unix)]
+/// Only on platforms where `target_o_path()` opens a directory for search
+/// alone (`O_PATH`, or `O_SEARCH` on macOS); elsewhere it still needs read.
+#[cfg(any(
+    target_os = "android",
+    target_os = "emscripten",
+    target_os = "freebsd",
+    target_os = "fuchsia",
+    target_os = "linux",
+    target_os = "macos",
+    target_os = "redox",
+))]
 #[test]
 fn open_through_search_only_dir() {
     use cap_std::fs::{Permissions, PermissionsExt};
