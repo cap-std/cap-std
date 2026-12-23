@@ -803,7 +803,7 @@ fn copy_file_dst_dir() {
     let out = "out";
 
     check!(tmpdir.create(out));
-    if tmpdir.copy(&*out, &tmpdir, ".").is_ok() { panic!() }
+    if tmpdir.copy(out, &tmpdir, ".").is_ok() { panic!() }
 }
 
 #[test]
