@@ -124,8 +124,7 @@ impl Metadata {
         #[cfg(not(io_error_uncategorized))]
         {
             self.modified.ok_or_else(|| {
-                io::Error::new(
-                    io::ErrorKind::Other,
+                io::Error::other(
                     "modified time metadata not available on this platform",
                 )
             })
@@ -149,8 +148,7 @@ impl Metadata {
         #[cfg(not(io_error_uncategorized))]
         {
             self.accessed.ok_or_else(|| {
-                io::Error::new(
-                    io::ErrorKind::Other,
+                io::Error::other(
                     "accessed time metadata not available on this platform",
                 )
             })
@@ -174,8 +172,7 @@ impl Metadata {
         #[cfg(not(io_error_uncategorized))]
         {
             self.created.ok_or_else(|| {
-                io::Error::new(
-                    io::ErrorKind::Other,
+                io::Error::other(
                     "created time metadata not available on this platform",
                 )
             })

@@ -174,8 +174,7 @@ impl Dir {
         match path.parent() {
             Some(p) => self._create_dir_all(p, dir_options)?,
             None => {
-                return Err(io::Error::new(
-                    io::ErrorKind::Other,
+                return Err(io::Error::other(
                     "failed to create whole tree",
                 ));
             }

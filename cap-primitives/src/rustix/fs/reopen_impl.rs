@@ -13,6 +13,6 @@ pub(crate) fn reopen_impl(file: &fs::File, options: &OpenOptions) -> io::Result<
             options,
         )?)
     } else {
-        Err(io::Error::new(io::ErrorKind::Other, "Couldn't reopen file"))
+        Err(io::Error::other("Couldn't reopen file"))
     }
 }
