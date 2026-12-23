@@ -189,11 +189,10 @@ impl<'d> TempFile<'d> {
         #[cfg(not(any(target_os = "android", target_os = "linux")))]
         let tempname = self.name.take().unwrap();
         // And try the rename into place.
-        self.dir.rename(&tempname, self.dir, destname).map_err(|e| {
+        self.dir.rename(&tempname, self.dir, destname).inspect_err(|_| {
             // But, if we catch an error here, then move ownership back into self,
             // which means the Drop invocation will clean it up.
             self.name = Some(tempname);
-            e
         })
     }
 
