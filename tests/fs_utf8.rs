@@ -152,6 +152,7 @@ fn file_test_io_non_positional_read() {
 }
 
 #[test]
+#[expect(clippy::seek_from_current, reason = "testing seek")]
 fn file_test_io_seek_and_tell_smoke_test() {
     let message = "ten-four";
     let mut read_mem = [0; 4];
@@ -254,6 +255,7 @@ fn file_test_io_eof() {
 
 #[test]
 #[cfg(unix)]
+#[expect(clippy::seek_from_current, reason = "testing seek")]
 fn file_test_io_read_write_at() {
     use cap_std::fs_utf8::FileExt;
 
@@ -355,6 +357,7 @@ fn set_get_unix_permissions() {
 
 #[test]
 #[cfg(windows)]
+#[expect(clippy::seek_from_current, reason = "testing seek")]
 fn file_test_io_seek_read_write() {
     use cap_std::fs_utf8::FileExt;
 
