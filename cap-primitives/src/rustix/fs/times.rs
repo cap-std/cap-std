@@ -26,7 +26,7 @@ pub(crate) fn to_timespec(ft: Option<SystemTimeSpec>) -> io::Result<Timespec> {
                 tv_sec: duration
                     .as_secs()
                     .try_into()
-                    .map_err(|err| io::Error::other(err))?,
+                    .map_err(io::Error::other)?,
                 tv_nsec: nanoseconds.try_into().unwrap(),
             }
         }
