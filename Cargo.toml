@@ -91,3 +91,6 @@ unfulfilled_lint_expectations = "deny"
 unit_bindings = "deny"
 unsafe_op_in_unsafe_fn = "deny"
 unused_qualifications = "deny"
+
+[workspace.lints.clippy]
+needless_borrows_for_generic_args = "deny"
