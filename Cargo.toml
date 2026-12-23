@@ -95,6 +95,7 @@ unused_qualifications = "deny"
 [workspace.lints.clippy]
 borrow_deref_ref = "deny"
 err_expect = "deny"
+io_other_error = "deny"
 needless_borrow = "deny"
 needless_borrows_for_generic_args = "deny"
 needless_lifetimes = "deny"
