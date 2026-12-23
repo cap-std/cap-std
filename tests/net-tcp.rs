@@ -248,7 +248,7 @@ fn multiple_connect_interleaved_greedy_schedule() {
             connect(i + 1, addr, pool);
             t!(stream.write(&[i as u8]));
         });
-        t.join().ok().expect("thread panicked");
+        t.join().expect("thread panicked");
     }
 }
 
@@ -286,7 +286,7 @@ fn multiple_connect_interleaved_lazy_schedule() {
             connect(i + 1, addr, pool);
             t!(stream.write(&[99]));
         });
-        t.join().ok().expect("thread panicked");
+        t.join().expect("thread panicked");
     }
 }
 
@@ -841,8 +841,7 @@ fn test_read_timeout() {
     let start = Instant::now();
     let kind = stream
         .read_exact(&mut buf)
-        .err()
-        .expect("expected error")
+        .expect_err("expected error")
         .kind();
     assert!(
         kind == ErrorKind::WouldBlock || kind == ErrorKind::TimedOut,
@@ -882,8 +881,7 @@ fn test_read_with_timeout() {
     let start = Instant::now();
     let kind = stream
         .read_exact(&mut buf)
-        .err()
-        .expect("expected error")
+        .expect_err("expected error")
         .kind();
     assert!(
         kind == ErrorKind::WouldBlock || kind == ErrorKind::TimedOut,
