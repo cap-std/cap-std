@@ -102,7 +102,7 @@ fn generate_name_in(subdir: &Dir, f: &File) -> io::Result<String> {
         rustix::fs::linkat(procself_fd, fdnum, subdir, name, AtFlags::SYMLINK_FOLLOW)
             .map_err(Into::into)
     })
-    .map(|(_, name)| name)
+    .map(|((), name)| name)
 }
 
 /// Create a new temporary file in the target directory, which may or may not
@@ -269,7 +269,7 @@ mod test {
         }
         let name = "testfile";
         let _f = d.create(name).unwrap();
-        d.remove_file(name).and_then(|_| d.create(name)).is_ok()
+        d.remove_file(name).and_then(|()| d.create(name)).is_ok()
     }
 
     #[test]

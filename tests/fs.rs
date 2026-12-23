@@ -70,7 +70,7 @@ pub fn got_symlink_permission(tmpdir: &TempDir) -> bool {
     match symlink_file("nonexisting_target", tmpdir, link) {
         // ERROR_PRIVILEGE_NOT_HELD = 1314
         Err(ref err) if err.raw_os_error() == Some(1314) => false,
-        Ok(_) | Err(_) => true,
+        Ok(()) | Err(_) => true,
     }
 }
 
