@@ -6,7 +6,11 @@ use std::os::fd::BorrowedFd;
 use std::path::Path;
 use std::{fs, io};
 
-#[expect(clippy::useless_conversion, clippy::unnecessary_fallible_conversions, reason = "portability")]
+#[expect(
+    clippy::useless_conversion,
+    clippy::unnecessary_fallible_conversions,
+    reason = "portability"
+)]
 pub(crate) fn to_timespec(ft: Option<SystemTimeSpec>) -> io::Result<Timespec> {
     Ok(match ft {
         None => Timespec {
@@ -23,10 +27,7 @@ pub(crate) fn to_timespec(ft: Option<SystemTimeSpec>) -> io::Result<Timespec> {
             assert_ne!(i64::from(nanoseconds), i64::from(UTIME_OMIT));
             assert_ne!(i64::from(nanoseconds), i64::from(UTIME_NOW));
             Timespec {
-                tv_sec: duration
-                    .as_secs()
-                    .try_into()
-                    .map_err(io::Error::other)?,
+                tv_sec: duration.as_secs().try_into().map_err(io::Error::other)?,
                 tv_nsec: nanoseconds.try_into().unwrap(),
             }
         }

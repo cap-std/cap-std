@@ -803,7 +803,9 @@ fn copy_file_dst_dir() {
     let out = "out";
 
     check!(tmpdir.create(out));
-    if tmpdir.copy(out, &tmpdir, ".").is_ok() { panic!() }
+    if tmpdir.copy(out, &tmpdir, ".").is_ok() {
+        panic!()
+    }
 }
 
 #[test]
@@ -826,7 +828,9 @@ fn copy_file_src_dir() {
     let tmpdir = tmpdir();
     let out = "out";
 
-    if tmpdir.copy(".", &tmpdir, out).is_ok() { panic!() }
+    if tmpdir.copy(".", &tmpdir, out).is_ok() {
+        panic!()
+    }
     assert!(!tmpdir.exists(out));
 }
 
@@ -968,7 +972,9 @@ fn read_link() {
 #[test]
 fn readlink_not_symlink() {
     let tmpdir = tmpdir();
-    if tmpdir.read_link(".").is_ok() { panic!("wanted a failure") }
+    if tmpdir.read_link(".").is_ok() {
+        panic!("wanted a failure")
+    }
 }
 
 #[cfg(not(windows))]
@@ -1016,9 +1022,13 @@ fn links_work() {
     assert_eq!(v, b"foobar".to_vec());
 
     // can't link to yourself
-    if tmpdir.hard_link(input, &tmpdir, input).is_ok() { panic!("wanted a failure") }
+    if tmpdir.hard_link(input, &tmpdir, input).is_ok() {
+        panic!("wanted a failure")
+    }
     // can't link to something that doesn't exist
-    if tmpdir.hard_link("foo", &tmpdir, "bar").is_ok() { panic!("wanted a failure") }
+    if tmpdir.hard_link("foo", &tmpdir, "bar").is_ok() {
+        panic!("wanted a failure")
+    }
 }
 
 #[test]
@@ -1035,7 +1045,9 @@ fn chmod_works() {
     let attr = check!(tmpdir.metadata(file));
     assert!(attr.permissions().readonly());
 
-    if tmpdir.set_permissions("foo", p.clone()).is_ok() { panic!("wanted an error") }
+    if tmpdir.set_permissions("foo", p.clone()).is_ok() {
+        panic!("wanted an error")
+    }
 
     p.set_readonly(false);
     check!(tmpdir.set_permissions(file, p));
@@ -1504,9 +1516,9 @@ fn metadata_access_times() {
                     && e2.kind() == ErrorKind::Uncategorized
                     || e1.kind() == ErrorKind::Unsupported
                         && e2.kind() == ErrorKind::Unsupported => {}
-            (a, b) => panic!(
-                "creation time must be always supported or not supported: {a:?} {b:?}",
-            ),
+            (a, b) => {
+                panic!("creation time must be always supported or not supported: {a:?} {b:?}",)
+            }
         }
     }
 }

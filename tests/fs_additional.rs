@@ -1043,9 +1043,7 @@ fn check_metadata(std: &std::fs::Metadata, cap: &cap_std::fs::Metadata) {
             // while also allowing some targets to return valid created times
             // even when std doesn't.
             if let Ok(actual) = cap.created() {
-                println!(
-                    "std returned error for created time ({e}) but got {actual:#?}"
-                );
+                println!("std returned error for created time ({e}) but got {actual:#?}");
                 assert_ne!(actual, SystemClock::UNIX_EPOCH);
             }
         }
