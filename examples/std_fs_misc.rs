@@ -70,7 +70,7 @@ fn main() {
     println!("`cat a/c/b.txt`");
     match cat(&mut cwd, Path::new("a/c/b.txt")) {
         Err(why) => println!("! {:?}", why.kind()),
-        Ok(s) => println!("> {}", s),
+        Ok(s) => println!("> {s}"),
     }
 
     println!("`ls a`");

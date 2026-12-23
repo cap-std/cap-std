@@ -268,9 +268,9 @@ fn file_test_directoryinfo_readdir() {
     check!(tmpdir.create_dir(dir));
     let prefix = "foo";
     for n in 0..3 {
-        let f = format!("{}.txt", n);
+        let f = format!("{n}.txt");
         let mut w = check!(tmpdir.create(&f));
-        let msg_str = format!("{}{}", prefix, n);
+        let msg_str = format!("{prefix}{n}");
         let msg = msg_str.as_bytes();
         check!(w.write(msg));
     }
@@ -281,7 +281,7 @@ fn file_test_directoryinfo_readdir() {
         {
             check!(check!(f.open()).read(&mut mem));
             let read_str = str::from_utf8(&mem).unwrap();
-            let expected = format!("{}{}", prefix, f.file_name().to_str().unwrap());
+            let expected = format!("{prefix}{}", f.file_name().to_str().unwrap());
             assert_eq!(expected, read_str);
         }
         check!(f.remove_file());
@@ -959,7 +959,7 @@ fn metadata_vs_std_fs() {
 
     match std_dir.created() {
         Ok(_) => println!("std::fs supports file created times"),
-        Err(e) => println!("std::fs doesn't support file created times: {}", e),
+        Err(e) => println!("std::fs doesn't support file created times: {e}"),
     }
 
     check_metadata(&std_dir, &cap_std_dir);
@@ -1012,8 +1012,7 @@ fn check_metadata(std: &std::fs::Metadata, cap: &cap_std::fs::Metadata) {
         Ok(expected) => assert_eq!(expected, check!(cap.modified()).into_std()),
         Err(e) => assert!(
             cap.modified().is_err(),
-            "modified time should be error ({}), got {:#?}",
-            e,
+            "modified time should be error ({e}), got {:#?}",
             cap.modified()
         ),
     }
@@ -1026,15 +1025,13 @@ fn check_metadata(std: &std::fs::Metadata, cap: &cap_std::fs::Metadata) {
             assert!(
                 ((expected - access_tolerance)..(expected + access_tolerance))
                     .contains(&check!(cap.accessed()).into_std()),
-                "std accessed {:#?}, cap accessed {:#?}",
-                expected,
+                "std accessed {expected:#?}, cap accessed {:#?}",
                 cap.accessed()
             );
         }
         Err(e) => assert!(
             cap.accessed().is_err(),
-            "accessed time should be error ({}), got {:#?}",
-            e,
+            "accessed time should be error ({e}), got {:#?}",
             cap.accessed()
         ),
     }
@@ -1047,8 +1044,7 @@ fn check_metadata(std: &std::fs::Metadata, cap: &cap_std::fs::Metadata) {
             // even when std doesn't.
             if let Ok(actual) = cap.created() {
                 println!(
-                    "std returned error for created time ({}) but got {:#?}",
-                    e, actual
+                    "std returned error for created time ({e}) but got {actual:#?}"
                 );
                 assert_ne!(actual, SystemClock::UNIX_EPOCH);
             }

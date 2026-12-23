@@ -39,10 +39,10 @@ fn instant_math() {
     let clock = MonotonicClock::new(ambient_authority());
     let a = clock.now();
     let b = clock.now();
-    println!("a: {:?}", a);
-    println!("b: {:?}", b);
+    println!("a: {a:?}");
+    println!("b: {b:?}");
     let dur = b.duration_since(a);
-    println!("dur: {:?}", dur);
+    println!("dur: {dur:?}");
     assert_almost_eq!(b - dur, a);
     assert_almost_eq!(a + dur, b);
 

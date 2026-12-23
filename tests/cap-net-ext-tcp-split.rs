@@ -66,8 +66,7 @@ fn connect_error() {
                 // Rust >=1.83 adds `ErrorKind::NetworkUnreachable`.
                 || e.to_string().contains("network unreachable")
                 || e.to_string().contains("Network is unreachable"),
-            "bad error: {} {:?}",
-            e,
+            "bad error: {e} {:?}",
             e.kind()
         ),
     }
@@ -245,8 +244,7 @@ fn write_close() {
                     e.kind() == ErrorKind::ConnectionReset
                         || e.kind() == ErrorKind::BrokenPipe
                         || e.kind() == ErrorKind::ConnectionAborted,
-                    "unknown error: {}",
-                    e
+                    "unknown error: {e}"
                 );
             }
         }
@@ -549,16 +547,14 @@ fn double_bind() {
         {
             Ok(()) => panic!(
                 "This system (perhaps due to options set by pool.bind_existing_tcp_listener) \
-                 permits double binding: {:?} and {:?}",
-                listener1, listener2
+                 permits double binding: {listener1:?} and {listener2:?}"
             ),
             Err(e) => {
                 assert!(
                     e.kind() == ErrorKind::ConnectionRefused
                         || e.kind() == ErrorKind::Other
                         || e.kind() == ErrorKind::AddrInUse,
-                    "unknown error: {} {:?}",
-                    e,
+                    "unknown error: {e} {:?}",
                     e.kind()
                 );
             }
@@ -997,12 +993,11 @@ fn debug() {
         .bind_existing_tcp_listener(&listener));
     listener.listen(None).unwrap();
     let compare = format!(
-        "TcpListener {{ addr: {:?}, {}: {:?} }}",
+        "TcpListener {{ addr: {:?}, {inner_name}: {:?} }}",
         render_socket_addr(&socket_addr),
-        inner_name,
         render_inner(&listener)
     );
-    assert_eq!(format!("{:?}", listener), compare);
+    assert_eq!(format!("{listener:?}"), compare);
 
     let socket = TcpListener::new(AddressFamily::Ipv4, Blocking::Yes).unwrap();
     let stream = t!(pool
@@ -1010,13 +1005,12 @@ fn debug() {
         .unwrap()
         .connect_into_tcp_stream(socket));
     let compare = format!(
-        "TcpStream {{ addr: {:?}, peer: {:?}, {}: {:?} }}",
+        "TcpStream {{ addr: {:?}, peer: {:?}, {inner_name}: {:?} }}",
         render_socket_addr(&stream.local_addr().unwrap()),
         render_socket_addr(&stream.peer_addr().unwrap()),
-        inner_name,
         render_inner(&stream)
     );
-    assert_eq!(format!("{:?}", stream), compare);
+    assert_eq!(format!("{stream:?}"), compare);
 }
 
 // FIXME: re-enabled openbsd tests once their socket timeout code
@@ -1108,8 +1102,7 @@ fn test_read_timeout() {
         .kind();
     assert!(
         kind == ErrorKind::WouldBlock || kind == ErrorKind::TimedOut,
-        "unexpected_error: {:?}",
-        kind
+        "unexpected_error: {kind:?}"
     );
     assert!(start.elapsed() > Duration::from_millis(400));
     drop(listener);
@@ -1157,8 +1150,7 @@ fn test_read_with_timeout() {
         .kind();
     assert!(
         kind == ErrorKind::WouldBlock || kind == ErrorKind::TimedOut,
-        "unexpected_error: {:?}",
-        kind
+        "unexpected_error: {kind:?}"
     );
     assert!(start.elapsed() > Duration::from_millis(400));
     drop(listener);
@@ -1303,7 +1295,7 @@ fn set_nonblocking() {
     match stream.read(&mut buf) {
         Ok(_) => panic!("expected error"),
         Err(ref e) if e.kind() == ErrorKind::WouldBlock => {}
-        Err(e) => panic!("unexpected error {}", e),
+        Err(e) => panic!("unexpected error {e}"),
     }
 }
 
@@ -1345,7 +1337,7 @@ fn peek() {
         match c.peek(&mut b) {
             Ok(_) => panic!("expected error"),
             Err(ref e) if e.kind() == ErrorKind::WouldBlock => {}
-            Err(e) => panic!("unexpected error {}", e),
+            Err(e) => panic!("unexpected error {e}"),
         }
         t!(txdone.send(()));
     })

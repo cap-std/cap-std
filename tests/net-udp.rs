@@ -280,8 +280,7 @@ fn test_read_timeout() {
         if kind != ErrorKind::Interrupted {
             assert!(
                 kind == ErrorKind::WouldBlock || kind == ErrorKind::TimedOut,
-                "unexpected_error: {:?}",
-                kind
+                "unexpected_error: {kind:?}"
             );
             break;
         }
@@ -314,8 +313,7 @@ fn test_read_with_timeout() {
         if kind != ErrorKind::Interrupted {
             assert!(
                 kind == ErrorKind::WouldBlock || kind == ErrorKind::TimedOut,
-                "unexpected_error: {:?}",
-                kind
+                "unexpected_error: {kind:?}"
             );
             break;
         }
@@ -443,7 +441,7 @@ fn set_nonblocking() {
         match socket.recv(&mut buf) {
             Ok(_) => panic!("expected error"),
             Err(ref e) if e.kind() == ErrorKind::WouldBlock => {}
-            Err(e) => panic!("unexpected error {}", e),
+            Err(e) => panic!("unexpected error {e}"),
         }
     })
 }

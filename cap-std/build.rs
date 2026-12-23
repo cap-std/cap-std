@@ -14,18 +14,17 @@ fn use_feature_or_nothing(feature: &str) {
     if has_feature(feature) {
         use_feature(feature);
     }
-    println!("cargo:rustc-check-cfg=cfg({})", feature);
+    println!("cargo:rustc-check-cfg=cfg({feature})");
 }
 
 fn use_feature(feature: &str) {
-    println!("cargo:rustc-cfg={}", feature);
+    println!("cargo:rustc-cfg={feature}");
 }
 
 /// Test whether the rustc at `var("RUSTC")` supports the given feature.
 fn has_feature(feature: &str) -> bool {
     can_compile(format!(
-        "#![allow(stable_features)]\n#![feature({})]",
-        feature
+        "#![allow(stable_features)]\n#![feature({feature})]"
     ))
 }
 
