@@ -576,7 +576,6 @@ fn file_with_trailing_slashdot_ambient() {
     unix,
     not(any(
         target_os = "ios",
-        target_os = "macos",
         target_os = "tvos",
         target_os = "watchos",
         target_os = "visionos",
@@ -632,11 +631,10 @@ fn dir_searchable_unreadable_ambient() {
     assert!(check!(fs::metadata(dir.path().join("dir/subdir/."))).is_dir());
 }
 
-/// On Darwin, we don't have a race-free way to create a subdirectory within
-/// a directory that we don't have read access to.
+/// On Darwin platforms other than macOS, we don't have a race-free way to
+/// create a subdirectory within a directory that we don't have read access to.
 #[cfg(any(
     target_os = "ios",
-    target_os = "macos",
     target_os = "tvos",
     target_os = "watchos",
     target_os = "visionos",
@@ -1512,4 +1510,39 @@ fn trailing_slash_symlink_more() {
         let _err = sandbox.read_dir(path).unwrap_err();
         let _err = sandbox.canonicalize(path).unwrap_err();
     }
+}
+
+/// Opening a file through a directory that has search (`x`) permission but
+/// no read permission works with `std::fs`, so it should work here too.
+/// Only on platforms where `target_o_path()` opens a directory for search
+/// alone (`O_PATH`, or `O_SEARCH` on macOS); elsewhere it still needs read.
+#[cfg(any(
+    target_os = "android",
+    target_os = "emscripten",
+    target_os = "freebsd",
+    target_os = "fuchsia",
+    target_os = "linux",
+    target_os = "macos",
+    target_os = "redox",
+))]
+#[test]
+fn open_through_search_only_dir() {
+    use cap_std::fs::{Permissions, PermissionsExt};
+
+    // Root bypasses directory permission checks, so the test proves nothing.
+    if unsafe { libc::geteuid() } == 0 {
+        return;
+    }
+
+    let tmpdir = tmpdir();
+    check!(tmpdir.create_dir("sub"));
+    check!(tmpdir.write("sub/f.txt", b"hello"));
+
+    // Change the mode through a read handle: `set_permissions` by path needs
+    // read or write access to the directory on some platforms.
+    let sub = check!(tmpdir.open("sub"));
+    check!(sub.set_permissions(Permissions::from_mode(0o100)));
+    let result = tmpdir.open("sub/f.txt");
+    check!(sub.set_permissions(Permissions::from_mode(0o700)));
+    check!(result);
 }

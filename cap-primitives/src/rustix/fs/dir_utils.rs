@@ -133,10 +133,16 @@ pub(crate) const fn target_o_path() -> OFlags {
         OFlags::PATH
     }
 
+    // macOS has no `O_PATH`, but `O_EXEC | O_DIRECTORY` is its `O_SEARCH`, which
+    // opens a directory with search permission only, like `O_PATH`.
+    #[cfg(target_os = "macos")]
+    {
+        OFlags::from_bits_retain(0x4000_0000) // O_EXEC, <sys/fcntl.h>
+    }
+
     #[cfg(any(
         target_os = "dragonfly",
         target_os = "ios",
-        target_os = "macos",
         target_os = "tvos",
         target_os = "watchos",
         target_os = "visionos",
