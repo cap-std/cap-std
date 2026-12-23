@@ -806,10 +806,7 @@ fn copy_file_dst_dir() {
     let out = "out";
 
     check!(tmpdir.create(out));
-    match tmpdir.copy(&*out, &tmpdir, ".") {
-        Ok(..) => panic!(),
-        Err(..) => {}
-    }
+    if tmpdir.copy(&*out, &tmpdir, ".").is_ok() { panic!() }
 }
 
 #[test]
@@ -832,10 +829,7 @@ fn copy_file_src_dir() {
     let tmpdir = tmpdir();
     let out = "out";
 
-    match tmpdir.copy(".", &tmpdir, out) {
-        Ok(..) => panic!(),
-        Err(..) => {}
-    }
+    if tmpdir.copy(".", &tmpdir, out).is_ok() { panic!() }
     assert!(!tmpdir.exists(out));
 }
 
@@ -977,10 +971,7 @@ fn read_link() {
 #[test]
 fn readlink_not_symlink() {
     let tmpdir = tmpdir();
-    match tmpdir.read_link(".") {
-        Ok(..) => panic!("wanted a failure"),
-        Err(..) => {}
-    }
+    if tmpdir.read_link(".").is_ok() { panic!("wanted a failure") }
 }
 
 #[cfg(not(windows))]
@@ -1034,15 +1025,9 @@ fn links_work() {
     assert_eq!(v, b"foobar".to_vec());
 
     // can't link to yourself
-    match tmpdir.hard_link(input, &tmpdir, input) {
-        Ok(..) => panic!("wanted a failure"),
-        Err(..) => {}
-    }
+    if tmpdir.hard_link(input, &tmpdir, input).is_ok() { panic!("wanted a failure") }
     // can't link to something that doesn't exist
-    match tmpdir.hard_link("foo", &tmpdir, "bar") {
-        Ok(..) => panic!("wanted a failure"),
-        Err(..) => {}
-    }
+    if tmpdir.hard_link("foo", &tmpdir, "bar").is_ok() { panic!("wanted a failure") }
 }
 
 #[test]
@@ -1059,10 +1044,7 @@ fn chmod_works() {
     let attr = check!(tmpdir.metadata(file));
     assert!(attr.permissions().readonly());
 
-    match tmpdir.set_permissions("foo", p.clone()) {
-        Ok(..) => panic!("wanted an error"),
-        Err(..) => {}
-    }
+    if tmpdir.set_permissions("foo", p.clone()).is_ok() { panic!("wanted an error") }
 
     p.set_readonly(false);
     check!(tmpdir.set_permissions(file, p));
