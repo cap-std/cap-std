@@ -484,7 +484,7 @@ fn file_test_directoryinfo_readdir() {
     for n in 0..3 {
         let f = format!("{}.txt", n);
         let mut w = check!(tmpdir.create(&f));
-        let msg_str = format!("{}{}", prefix, n.to_string());
+        let msg_str = format!("{}{}", prefix, n);
         let msg = msg_str.as_bytes();
         check!(w.write(msg));
     }
