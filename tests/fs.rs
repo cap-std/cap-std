@@ -1272,7 +1272,7 @@ fn binary_file() {
     check!(check!(tmpdir.create("test")).write(&bytes));
     let mut v = Vec::new();
     check!(check!(tmpdir.open("test")).read_to_end(&mut v));
-    assert!(v == &bytes[..]);
+    assert!(v == bytes[..]);
 }
 
 #[test]
@@ -1284,7 +1284,7 @@ fn write_then_read() {
 
     check!(tmpdir.write("test", &bytes[..]));
     let v = check!(tmpdir.read("test"));
-    assert!(v == &bytes[..]);
+    assert!(v == bytes[..]);
 
     check!(tmpdir.write("not-utf8", [0xFF]));
     error_contains!(
