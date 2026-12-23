@@ -96,10 +96,18 @@ pub trait DirExt {
     fn remove_file_or_symlink<P: AsRef<Path>>(&self, path: P) -> io::Result<()>;
 
     /// Test for accessibility or existence of a filesystem object.
+    ///
+    /// On Windows, this is implemented by opening the path with the requested access
+    /// mode. The MSVC `_access`/`_waccess` family is not used: for files, those functions
+    /// only check the read-only attribute rather than performing a full access check,
+    /// and for directories they do not perform even that check.
     fn access<P: AsRef<Path>>(&self, path: P, type_: AccessType) -> io::Result<()>;
 
     /// Test for accessibility or existence of a filesystem object, without
     /// following symbolic links.
+    ///
+    /// The Windows implementation uses the same open-based access check as
+    /// [`Self::access`].
     fn access_symlink<P: AsRef<Path>>(&self, path: P, type_: AccessType) -> io::Result<()>;
 
     /// Changes the permissions found on a file or a directory, without following
