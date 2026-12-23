@@ -726,7 +726,7 @@ fn unicode_path_is_dir() {
     assert!(!tmpdir.is_dir(Path::new("test/stdtest/fs.rs")));
 
     let mut dirpath = PathBuf::new();
-    dirpath.push("test-가一ー你好");
+    dirpath.push("test-\u{ac00}\u{4e00}\u{30fc}\u{4f60}\u{597d}");
     check!(tmpdir.create_dir(&dirpath));
     assert!(tmpdir.is_dir(&dirpath));
 
@@ -745,10 +745,12 @@ fn unicode_path_exists() {
     assert!(!tmpdir.exists(Path::new("test/nonexistent-bogus-path")));
 
     let unicode = PathBuf::new();
-    let unicode = unicode.join("test-각丁ー再见");
+    let unicode = unicode.join("test-\u{ac01}\u{4e01}\u{30fc}\u{518d}\u{89c1}");
     check!(tmpdir.create_dir(&unicode));
     assert!(tmpdir.exists(unicode));
-    assert!(!tmpdir.exists(Path::new("test/unicode-bogus-path-각丁ー再见")));
+    assert!(!tmpdir.exists(Path::new(
+        "test/unicode-bogus-path-\u{ac01}\u{4e01}\u{30fc}\u{518d}\u{89c1}"
+    )));
 }
 
 #[test]
@@ -1295,7 +1297,7 @@ fn write_then_read() {
         "stream did not contain valid UTF-8"
     );
 
-    let s = "𐁁𐀓𐀠𐀴𐀍";
+    let s = "\u{10041}\u{10013}\u{10020}\u{10034}\u{1000d}";
     check!(tmpdir.write("utf8", s.as_bytes()));
     let string = check!(tmpdir.read_to_string("utf8"));
     assert_eq!(string, s);
