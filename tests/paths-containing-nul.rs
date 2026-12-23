@@ -17,7 +17,7 @@ use sys_common::io::tmpdir;
 fn assert_invalid_input<T>(on: &str, result: io::Result<T>) {
     fn inner(on: &str, result: io::Result<()>) {
         match result {
-            Ok(()) => panic!("{} didn't return an error on a path with NUL", on),
+            Ok(()) => panic!("{on} didn't return an error on a path with NUL"),
             Err(_e) => {
                 // TODO: Re-enable this assertion once the `io_error_more`
                 // feature is available.
@@ -51,11 +51,11 @@ fn paths_containing_nul() {
     tmpdir.create(dummy_file).expect("creating dummy_file");
 
     assert_invalid_input("rename1", tmpdir.rename("\0", &tmpdir, "a"));
-    assert_invalid_input("rename2", tmpdir.rename(&dummy_file, &tmpdir, "\0"));
+    assert_invalid_input("rename2", tmpdir.rename(dummy_file, &tmpdir, "\0"));
     assert_invalid_input("copy1", tmpdir.copy("\0", &tmpdir, "a"));
-    assert_invalid_input("copy2", tmpdir.copy(&dummy_file, &tmpdir, "\0"));
+    assert_invalid_input("copy2", tmpdir.copy(dummy_file, &tmpdir, "\0"));
     assert_invalid_input("hard_link1", tmpdir.hard_link("\0", &tmpdir, "a"));
-    assert_invalid_input("hard_link2", tmpdir.hard_link(&dummy_file, &tmpdir, "\0"));
+    assert_invalid_input("hard_link2", tmpdir.hard_link(dummy_file, &tmpdir, "\0"));
     //fixmeassert_invalid_input("soft_link1", tmpdir.soft_link("\0", &tmpdir,
     // "a")); fixmeassert_invalid_input("soft_link2",
     // tmpdir.soft_link(&dummy_file, &tmpdir, "\0"));

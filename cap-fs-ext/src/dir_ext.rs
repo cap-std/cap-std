@@ -616,7 +616,7 @@ fn from_utf8<'a>(path: &'a Utf8Path) -> io::Result<&'a Path> {
 
 #[cfg(all(feature = "std", feature = "fs_utf8"))]
 #[cfg(feature = "arf_strings")]
-fn from_utf8<'a>(path: &'a Utf8Path) -> io::Result<std::path::PathBuf> {
+fn from_utf8(path: &Utf8Path) -> io::Result<std::path::PathBuf> {
     #[cfg(not(windows))]
     let path = {
         #[cfg(unix)]

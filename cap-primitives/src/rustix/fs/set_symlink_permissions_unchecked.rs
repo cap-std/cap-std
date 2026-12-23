@@ -6,6 +6,7 @@ use std::path::Path;
 use std::{fs, io};
 
 /// This can just use `AT_SYMLINK_NOFOLLOW`.
+#[expect(clippy::useless_conversion, reason = "portability")]
 pub(crate) fn set_symlink_permissions_unchecked(
     start: &fs::File,
     path: &Path,

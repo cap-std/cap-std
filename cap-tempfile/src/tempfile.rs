@@ -189,12 +189,13 @@ impl<'d> TempFile<'d> {
         #[cfg(not(any(target_os = "android", target_os = "linux")))]
         let tempname = self.name.take().unwrap();
         // And try the rename into place.
-        self.dir.rename(&tempname, self.dir, destname).map_err(|e| {
-            // But, if we catch an error here, then move ownership back into self,
-            // which means the Drop invocation will clean it up.
-            self.name = Some(tempname);
-            e
-        })
+        self.dir
+            .rename(&tempname, self.dir, destname)
+            .inspect_err(|_| {
+                // But, if we catch an error here, then move ownership back into self,
+                // which means the Drop invocation will clean it up.
+                self.name = Some(tempname);
+            })
     }
 
     /// Write the file to the target directory with the provided name.
@@ -280,7 +281,7 @@ mod test {
         // Base case, verify we clean up on drop
         let tf = TempFile::new(&td).unwrap();
         drop(tf);
-        assert_eq!(td.entries()?.into_iter().count(), 0);
+        assert_eq!(td.entries()?.count(), 0);
 
         let mut tf = TempFile::new(&td)?;
         // Test that we created with the right permissions
@@ -297,12 +298,12 @@ mod test {
         // And that we can write
         tf.write_all(b"hello world")?;
         drop(tf);
-        assert_eq!(td.entries()?.into_iter().count(), 0);
+        assert_eq!(td.entries()?.count(), 0);
 
         let mut tf = TempFile::new(&td)?;
         tf.write_all(b"hello world")?;
         tf.replace("testfile").unwrap();
-        assert_eq!(td.entries()?.into_iter().count(), 1);
+        assert_eq!(td.entries()?.count(), 1);
 
         assert_eq!(td.read("testfile")?, b"hello world");
 

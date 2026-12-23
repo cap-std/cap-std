@@ -254,8 +254,7 @@ fn system_time_from_rustix(sec: i64, nsec: u64) -> Option<SystemTime> {
     } else {
         SystemClock::UNIX_EPOCH
             .checked_sub(Duration::new(u64::try_from(-sec).unwrap(), 0))
-            .map(|t| t.checked_add(Duration::new(0, nsec as u32)))
-            .flatten()
+            .and_then(|t| t.checked_add(Duration::new(0, nsec as u32)))
     }
 }
 

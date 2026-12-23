@@ -406,7 +406,7 @@ fn recursive_create_delete(b: &mut test::Bencher) {
 
     let mut path = PathBuf::new();
     for depth in 0..256 {
-        path.push(format!("depth{}", depth));
+        path.push(format!("depth{depth}"));
     }
 
     b.iter(|| {
@@ -422,7 +422,7 @@ fn recursive_create_delete_baseline(b: &mut test::Bencher) {
     let mut path = PathBuf::new();
     path.push(&dir);
     for depth in 0..256 {
-        path.push(format!("depth{}", depth));
+        path.push(format!("depth{depth}"));
     }
 
     b.iter(|| {

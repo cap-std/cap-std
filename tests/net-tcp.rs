@@ -53,8 +53,7 @@ fn connect_error() {
                 // Rust >=1.83 adds `ErrorKind::NetworkUnreachable`.
                 || e.to_string().contains("network unreachable")
                 || e.to_string().contains("Network is unreachable"),
-            "bad error: {} {:?}",
-            e,
+            "bad error: {e} {:?}",
             e.kind()
         ),
     }
@@ -73,10 +72,10 @@ fn listen_localhost() {
         pool.insert_socket_addr(resolved, ambient_authority());
     }
 
-    let listener = t!(pool.bind_tcp_listener(&socket_addr));
+    let listener = t!(pool.bind_tcp_listener(socket_addr));
 
     let _t = thread::spawn(move || {
-        let mut stream = t!(pool.connect_tcp_stream(&("localhost", socket_addr.port())));
+        let mut stream = t!(pool.connect_tcp_stream(("localhost", socket_addr.port())));
         t!(stream.write(&[144]));
     });
 
@@ -92,14 +91,14 @@ fn connect_loopback() {
         let mut pool = Pool::new();
         pool.insert_socket_addr(addr, ambient_authority());
 
-        let acceptor = t!(pool.bind_tcp_listener(&addr));
+        let acceptor = t!(pool.bind_tcp_listener(addr));
 
         let _t = thread::spawn(move || {
             let host = match addr {
                 SocketAddr::V4(..) => "127.0.0.1",
                 SocketAddr::V6(..) => "::1",
             };
-            let mut stream = t!(pool.connect_tcp_stream(&(host, addr.port())));
+            let mut stream = t!(pool.connect_tcp_stream((host, addr.port())));
             t!(stream.write(&[66]));
         });
 
@@ -116,11 +115,11 @@ fn smoke_test() {
         let mut pool = Pool::new();
         pool.insert_socket_addr(addr, ambient_authority());
 
-        let acceptor = t!(pool.bind_tcp_listener(&addr));
+        let acceptor = t!(pool.bind_tcp_listener(addr));
 
         let (tx, rx) = channel();
         let _t = thread::spawn(move || {
-            let mut stream = t!(pool.connect_tcp_stream(&addr));
+            let mut stream = t!(pool.connect_tcp_stream(addr));
             t!(stream.write(&[99]));
             tx.send(t!(stream.local_addr())).unwrap();
         });
@@ -139,10 +138,10 @@ fn read_eof() {
         let mut pool = Pool::new();
         pool.insert_socket_addr(addr, ambient_authority());
 
-        let acceptor = t!(pool.bind_tcp_listener(&addr));
+        let acceptor = t!(pool.bind_tcp_listener(addr));
 
         let _t = thread::spawn(move || {
-            let _stream = t!(pool.connect_tcp_stream(&addr));
+            let _stream = t!(pool.connect_tcp_stream(addr));
             // Close
         });
 
@@ -161,26 +160,25 @@ fn write_close() {
         let mut pool = Pool::new();
         pool.insert_socket_addr(addr, ambient_authority());
 
-        let acceptor = t!(pool.bind_tcp_listener(&addr));
+        let acceptor = t!(pool.bind_tcp_listener(addr));
 
         let (tx, rx) = channel();
         let _t = thread::spawn(move || {
-            drop(t!(pool.connect_tcp_stream(&addr)));
+            drop(t!(pool.connect_tcp_stream(addr)));
             tx.send(()).unwrap();
         });
 
         let mut stream = t!(acceptor.accept()).0;
         rx.recv().unwrap();
         let buf = [0];
-        match stream.write(&buf) {
+        match stream.write_all(&buf) {
             Ok(..) => {}
             Err(e) => {
                 assert!(
                     e.kind() == ErrorKind::ConnectionReset
                         || e.kind() == ErrorKind::BrokenPipe
                         || e.kind() == ErrorKind::ConnectionAborted,
-                    "unknown error: {}",
-                    e
+                    "unknown error: {e}"
                 );
             }
         }
@@ -194,11 +192,11 @@ fn multiple_connect_serial() {
         pool.insert_socket_addr(addr, ambient_authority());
 
         let max = 10;
-        let acceptor = t!(pool.bind_tcp_listener(&addr));
+        let acceptor = t!(pool.bind_tcp_listener(addr));
 
         let _t = thread::spawn(move || {
             for _ in 0..max {
-                let mut stream = t!(pool.connect_tcp_stream(&addr));
+                let mut stream = t!(pool.connect_tcp_stream(addr));
                 t!(stream.write(&[99]));
             }
         });
@@ -219,7 +217,7 @@ fn multiple_connect_interleaved_greedy_schedule() {
         let mut pool = Pool::new();
         pool.insert_socket_addr(addr, ambient_authority());
 
-        let acceptor = t!(pool.bind_tcp_listener(&addr));
+        let acceptor = t!(pool.bind_tcp_listener(addr));
 
         let _t = thread::spawn(move || {
             let acceptor = acceptor;
@@ -243,12 +241,12 @@ fn multiple_connect_interleaved_greedy_schedule() {
         }
 
         let t = thread::spawn(move || {
-            let mut stream = t!(pool.connect_tcp_stream(&addr));
+            let mut stream = t!(pool.connect_tcp_stream(addr));
             // Connect again before writing
             connect(i + 1, addr, pool);
             t!(stream.write(&[i as u8]));
         });
-        t.join().ok().expect("thread panicked");
+        t.join().expect("thread panicked");
     }
 }
 
@@ -259,7 +257,7 @@ fn multiple_connect_interleaved_lazy_schedule() {
         let mut pool = Pool::new();
         pool.insert_socket_addr(addr, ambient_authority());
 
-        let acceptor = t!(pool.bind_tcp_listener(&addr));
+        let acceptor = t!(pool.bind_tcp_listener(addr));
 
         let _t = thread::spawn(move || {
             for stream in acceptor.incoming().take(MAX) {
@@ -282,11 +280,11 @@ fn multiple_connect_interleaved_lazy_schedule() {
         }
 
         let t = thread::spawn(move || {
-            let mut stream = t!(pool.connect_tcp_stream(&addr));
+            let mut stream = t!(pool.connect_tcp_stream(addr));
             connect(i + 1, addr, pool);
             t!(stream.write(&[99]));
         });
-        t.join().ok().expect("thread panicked");
+        t.join().expect("thread panicked");
     }
 }
 
@@ -296,14 +294,14 @@ fn socket_and_peer_name() {
         let mut pool = Pool::new();
         pool.insert_socket_addr(addr, ambient_authority());
 
-        let listener = t!(pool.bind_tcp_listener(&addr));
+        let listener = t!(pool.bind_tcp_listener(addr));
         let so_name = t!(listener.local_addr());
         assert_eq!(addr, so_name);
         let _t = thread::spawn(move || {
             t!(listener.accept());
         });
 
-        let stream = t!(pool.connect_tcp_stream(&addr));
+        let stream = t!(pool.connect_tcp_stream(addr));
         assert_eq!(addr, t!(stream.peer_addr()));
     })
 }
@@ -315,16 +313,16 @@ fn partial_read() {
         pool.insert_socket_addr(addr, ambient_authority());
 
         let (tx, rx) = channel();
-        let srv = t!(pool.bind_tcp_listener(&addr));
+        let srv = t!(pool.bind_tcp_listener(addr));
         let _t = thread::spawn(move || {
             let mut cl = t!(srv.accept()).0;
-            cl.write(&[10]).unwrap();
+            cl.write_all(&[10]).unwrap();
             let mut b = [0];
             t!(cl.read(&mut b));
             tx.send(()).unwrap();
         });
 
-        let mut c = t!(pool.connect_tcp_stream(&addr));
+        let mut c = t!(pool.connect_tcp_stream(addr));
         let mut b = [0; 10];
         assert_eq!(c.read(&mut b).unwrap(), 1);
         t!(c.write(&[1]));
@@ -338,8 +336,8 @@ fn read_vectored() {
         let mut pool = Pool::new();
         pool.insert_socket_addr(addr, ambient_authority());
 
-        let srv = t!(pool.bind_tcp_listener(&addr));
-        let mut s1 = t!(pool.connect_tcp_stream(&addr));
+        let srv = t!(pool.bind_tcp_listener(addr));
+        let mut s1 = t!(pool.connect_tcp_stream(addr));
         let mut s2 = t!(srv.accept()).0;
 
         let len = s1.write(&[10, 11, 12]).unwrap();
@@ -368,8 +366,8 @@ fn write_vectored() {
     each_ip(&mut |addr| {
         pool.insert_socket_addr(addr, ambient_authority());
 
-        let srv = t!(pool.bind_tcp_listener(&addr));
-        let mut s1 = t!(pool.connect_tcp_stream(&addr));
+        let srv = t!(pool.bind_tcp_listener(addr));
+        let mut s1 = t!(pool.connect_tcp_stream(addr));
         let mut s2 = t!(srv.accept()).0;
 
         let a = [];
@@ -397,20 +395,18 @@ fn double_bind() {
     each_ip(&mut |addr| {
         pool.insert_socket_addr(addr, ambient_authority());
 
-        let listener1 = t!(pool.bind_tcp_listener(&addr));
-        match pool.bind_tcp_listener(&addr) {
+        let listener1 = t!(pool.bind_tcp_listener(addr));
+        match pool.bind_tcp_listener(addr) {
             Ok(listener2) => panic!(
                 "This system (perhaps due to options set by pool.bind_tcp_listener) \
-                 permits double binding: {:?} and {:?}",
-                listener1, listener2
+                 permits double binding: {listener1:?} and {listener2:?}"
             ),
             Err(e) => {
                 assert!(
                     e.kind() == ErrorKind::ConnectionRefused
                         || e.kind() == ErrorKind::Other
                         || e.kind() == ErrorKind::AddrInUse,
-                    "unknown error: {} {:?}",
-                    e,
+                    "unknown error: {e} {:?}",
                     e.kind()
                 );
             }
@@ -424,10 +420,10 @@ fn tcp_clone_smoke() {
         let mut pool = Pool::new();
         pool.insert_socket_addr(addr, ambient_authority());
 
-        let acceptor = t!(pool.bind_tcp_listener(&addr));
+        let acceptor = t!(pool.bind_tcp_listener(addr));
 
         let _t = thread::spawn(move || {
-            let mut s = t!(pool.connect_tcp_stream(&addr));
+            let mut s = t!(pool.connect_tcp_stream(addr));
             let mut buf = [0, 0];
             assert_eq!(s.read(&mut buf).unwrap(), 1);
             assert_eq!(buf[0], 1);
@@ -458,12 +454,12 @@ fn tcp_clone_two_read() {
         let mut pool = Pool::new();
         pool.insert_socket_addr(addr, ambient_authority());
 
-        let acceptor = t!(pool.bind_tcp_listener(&addr));
+        let acceptor = t!(pool.bind_tcp_listener(addr));
         let (tx1, rx) = channel();
         let tx2 = tx1.clone();
 
         let _t = thread::spawn(move || {
-            let mut s = t!(pool.connect_tcp_stream(&addr));
+            let mut s = t!(pool.connect_tcp_stream(addr));
             t!(s.write(&[1]));
             rx.recv().unwrap();
             t!(s.write(&[2]));
@@ -495,10 +491,10 @@ fn tcp_clone_two_write() {
         let mut pool = Pool::new();
         pool.insert_socket_addr(addr, ambient_authority());
 
-        let acceptor = t!(pool.bind_tcp_listener(&addr));
+        let acceptor = t!(pool.bind_tcp_listener(addr));
 
         let _t = thread::spawn(move || {
-            let mut s = t!(pool.connect_tcp_stream(&addr));
+            let mut s = t!(pool.connect_tcp_stream(addr));
             let mut buf = [0, 1];
             t!(s.read(&mut buf));
             t!(s.read(&mut buf));
@@ -527,7 +523,7 @@ fn shutdown_smoke() {
         let mut pool = Pool::new();
         pool.insert_socket_addr(addr, ambient_authority());
 
-        let a = t!(pool.bind_tcp_listener(&addr));
+        let a = t!(pool.bind_tcp_listener(addr));
         let _t = thread::spawn(move || {
             let mut c = t!(a.accept()).0;
             let mut b = [0];
@@ -535,7 +531,7 @@ fn shutdown_smoke() {
             t!(c.write(&[1]));
         });
 
-        let mut s = t!(pool.connect_tcp_stream(&addr));
+        let mut s = t!(pool.connect_tcp_stream(addr));
         t!(s.shutdown(Shutdown::Write));
         assert!(s.write(&[1]).is_err());
         let mut b = [0, 0];
@@ -552,7 +548,7 @@ fn close_readwrite_smoke() {
         let mut pool = Pool::new();
         pool.insert_socket_addr(addr, ambient_authority());
 
-        let a = t!(pool.bind_tcp_listener(&addr));
+        let a = t!(pool.bind_tcp_listener(addr));
         let (tx, rx) = channel::<()>();
         let _t = thread::spawn(move || {
             let _s = t!(a.accept());
@@ -560,7 +556,7 @@ fn close_readwrite_smoke() {
         });
 
         let mut b = [0];
-        let mut s = t!(pool.connect_tcp_stream(&addr));
+        let mut s = t!(pool.connect_tcp_stream(addr));
         let mut s2 = t!(s.try_clone());
 
         // closing should prevent reads/writes
@@ -595,14 +591,14 @@ fn close_read_wakes_up() {
     each_ip(&mut |addr| {
         pool.insert_socket_addr(addr, ambient_authority());
 
-        let a = t!(pool.bind_tcp_listener(&addr));
+        let a = t!(pool.bind_tcp_listener(addr));
         let (tx1, rx) = channel::<()>();
         let _t = thread::spawn(move || {
             let _s = t!(a.accept());
             let _ = rx.recv();
         });
 
-        let s = t!(pool.connect_tcp_stream(&addr));
+        let s = t!(pool.connect_tcp_stream(addr));
         let s2 = t!(s.try_clone());
         let (tx, rx) = channel();
         let _t = thread::spawn(move || {
@@ -625,14 +621,14 @@ fn clone_while_reading() {
         let mut pool = Pool::new();
         pool.insert_socket_addr(addr, ambient_authority());
 
-        let accept = t!(pool.bind_tcp_listener(&addr));
+        let accept = t!(pool.bind_tcp_listener(addr));
 
         // Enqueue a thread to write to a socket
         let (tx, rx) = channel();
         let (txdone, rxdone) = channel();
         let txdone2 = txdone.clone();
         let _t = thread::spawn(move || {
-            let mut tcp = t!(pool.connect_tcp_stream(&addr));
+            let mut tcp = t!(pool.connect_tcp_stream(addr));
             rx.recv().unwrap();
             t!(tcp.write(&[0]));
             txdone2.send(()).unwrap();
@@ -668,16 +664,16 @@ fn clone_accept_smoke() {
         let mut pool = Pool::new();
         pool.insert_socket_addr(addr, ambient_authority());
 
-        let a = t!(pool.bind_tcp_listener(&addr));
+        let a = t!(pool.bind_tcp_listener(addr));
         let a2 = t!(a.try_clone());
 
         let p = pool.clone();
         let _t = thread::spawn(move || {
-            let _ = p.connect_tcp_stream(&addr);
+            let _ = p.connect_tcp_stream(addr);
         });
         let p = pool.clone();
         let _t = thread::spawn(move || {
-            let _ = p.connect_tcp_stream(&addr);
+            let _ = p.connect_tcp_stream(addr);
         });
 
         t!(a.accept());
@@ -691,7 +687,7 @@ fn clone_accept_concurrent() {
         let mut pool = Pool::new();
         pool.insert_socket_addr(addr, ambient_authority());
 
-        let a = t!(pool.bind_tcp_listener(&addr));
+        let a = t!(pool.bind_tcp_listener(addr));
         let a2 = t!(a.try_clone());
 
         let (tx, rx) = channel();
@@ -706,11 +702,11 @@ fn clone_accept_concurrent() {
 
         let p = pool.clone();
         let _t = thread::spawn(move || {
-            let _ = p.connect_tcp_stream(&addr);
+            let _ = p.connect_tcp_stream(addr);
         });
         let p = pool.clone();
         let _t = thread::spawn(move || {
-            let _ = p.connect_tcp_stream(&addr);
+            let _ = p.connect_tcp_stream(addr);
         });
 
         rx.recv().unwrap();
@@ -754,24 +750,22 @@ fn debug() {
         pool.insert_socket_addr(resolved, ambient_authority());
     }
 
-    let listener = t!(pool.bind_tcp_listener(&socket_addr));
+    let listener = t!(pool.bind_tcp_listener(socket_addr));
     let compare = format!(
-        "TcpListener {{ addr: {:?}, {}: {:?} }}",
+        "TcpListener {{ addr: {:?}, {inner_name}: {:?} }}",
         render_socket_addr(&socket_addr),
-        inner_name,
         render_inner(&listener)
     );
-    assert_eq!(format!("{:?}", listener), compare);
+    assert_eq!(format!("{listener:?}"), compare);
 
-    let stream = t!(pool.connect_tcp_stream(&("localhost", socket_addr.port())));
+    let stream = t!(pool.connect_tcp_stream(("localhost", socket_addr.port())));
     let compare = format!(
-        "TcpStream {{ addr: {:?}, peer: {:?}, {}: {:?} }}",
+        "TcpStream {{ addr: {:?}, peer: {:?}, {inner_name}: {:?} }}",
         render_socket_addr(&stream.local_addr().unwrap()),
         render_socket_addr(&stream.peer_addr().unwrap()),
-        inner_name,
         render_inner(&stream)
     );
-    assert_eq!(format!("{:?}", stream), compare);
+    assert_eq!(format!("{stream:?}"), compare);
 }
 
 // FIXME: re-enabled openbsd tests once their socket timeout code
@@ -795,9 +789,9 @@ fn timeouts() {
         pool.insert_socket_addr(resolved, ambient_authority());
     }
 
-    let listener = t!(pool.bind_tcp_listener(&addr));
+    let listener = t!(pool.bind_tcp_listener(addr));
 
-    let stream = t!(pool.connect_tcp_stream(&("localhost", addr.port())));
+    let stream = t!(pool.connect_tcp_stream(("localhost", addr.port())));
     let dur = Duration::new(15410, 0);
 
     assert_eq!(None, t!(stream.read_timeout()));
@@ -832,22 +826,20 @@ fn test_read_timeout() {
         pool.insert_socket_addr(resolved, ambient_authority());
     }
 
-    let listener = t!(pool.bind_tcp_listener(&addr));
+    let listener = t!(pool.bind_tcp_listener(addr));
 
-    let mut stream = t!(pool.connect_tcp_stream(&("localhost", addr.port())));
+    let mut stream = t!(pool.connect_tcp_stream(("localhost", addr.port())));
     t!(stream.set_read_timeout(Some(Duration::from_millis(1000))));
 
     let mut buf = [0; 10];
     let start = Instant::now();
     let kind = stream
         .read_exact(&mut buf)
-        .err()
-        .expect("expected error")
+        .expect_err("expected error")
         .kind();
     assert!(
         kind == ErrorKind::WouldBlock || kind == ErrorKind::TimedOut,
-        "unexpected_error: {:?}",
-        kind
+        "unexpected_error: {kind:?}"
     );
     assert!(start.elapsed() > Duration::from_millis(400));
     drop(listener);
@@ -867,9 +859,9 @@ fn test_read_with_timeout() {
         pool.insert_socket_addr(resolved, ambient_authority());
     }
 
-    let listener = t!(pool.bind_tcp_listener(&addr));
+    let listener = t!(pool.bind_tcp_listener(addr));
 
-    let mut stream = t!(pool.connect_tcp_stream(&("localhost", addr.port())));
+    let mut stream = t!(pool.connect_tcp_stream(("localhost", addr.port())));
     t!(stream.set_read_timeout(Some(Duration::from_millis(1000))));
 
     let mut other_end = t!(listener.accept()).0;
@@ -882,13 +874,11 @@ fn test_read_with_timeout() {
     let start = Instant::now();
     let kind = stream
         .read_exact(&mut buf)
-        .err()
-        .expect("expected error")
+        .expect_err("expected error")
         .kind();
     assert!(
         kind == ErrorKind::WouldBlock || kind == ErrorKind::TimedOut,
-        "unexpected_error: {:?}",
-        kind
+        "unexpected_error: {kind:?}"
     );
     assert!(start.elapsed() > Duration::from_millis(400));
     drop(listener);
@@ -903,8 +893,8 @@ fn test_timeout_zero_duration() {
     let mut pool = Pool::new();
     pool.insert_socket_addr(addr, ambient_authority());
 
-    let listener = t!(pool.bind_tcp_listener(&addr));
-    let stream = t!(pool.connect_tcp_stream(&addr));
+    let listener = t!(pool.bind_tcp_listener(addr));
+    let stream = t!(pool.connect_tcp_stream(addr));
 
     let result = stream.set_write_timeout(Some(Duration::new(0, 0)));
     let err = result.unwrap_err();
@@ -931,15 +921,15 @@ fn nodelay() {
         pool.insert_socket_addr(resolved, ambient_authority());
     }
 
-    let _listener = t!(pool.bind_tcp_listener(&addr));
+    let _listener = t!(pool.bind_tcp_listener(addr));
 
-    let stream = t!(pool.connect_tcp_stream(&("localhost", addr.port())));
+    let stream = t!(pool.connect_tcp_stream(("localhost", addr.port())));
 
-    assert_eq!(false, t!(stream.nodelay()));
+    assert!(!t!(stream.nodelay()));
     t!(stream.set_nodelay(true));
-    assert_eq!(true, t!(stream.nodelay()));
+    assert!(t!(stream.nodelay()));
     t!(stream.set_nodelay(false));
-    assert_eq!(false, t!(stream.nodelay()));
+    assert!(!t!(stream.nodelay()));
 }
 
 #[test]
@@ -958,12 +948,12 @@ fn ttl() {
         pool.insert_socket_addr(resolved, ambient_authority());
     }
 
-    let listener = t!(pool.bind_tcp_listener(&addr));
+    let listener = t!(pool.bind_tcp_listener(addr));
 
     t!(listener.set_ttl(ttl));
     assert_eq!(ttl, t!(listener.ttl()));
 
-    let stream = t!(pool.connect_tcp_stream(&("localhost", addr.port())));
+    let stream = t!(pool.connect_tcp_stream(("localhost", addr.port())));
 
     t!(stream.set_ttl(ttl));
     assert_eq!(ttl, t!(stream.ttl()));
@@ -983,12 +973,12 @@ fn set_nonblocking() {
         pool.insert_socket_addr(resolved, ambient_authority());
     }
 
-    let listener = t!(pool.bind_tcp_listener(&addr));
+    let listener = t!(pool.bind_tcp_listener(addr));
 
     t!(listener.set_nonblocking(true));
     t!(listener.set_nonblocking(false));
 
-    let mut stream = t!(pool.connect_tcp_stream(&("localhost", addr.port())));
+    let mut stream = t!(pool.connect_tcp_stream(("localhost", addr.port())));
 
     t!(stream.set_nonblocking(false));
     t!(stream.set_nonblocking(true));
@@ -997,7 +987,7 @@ fn set_nonblocking() {
     match stream.read(&mut buf) {
         Ok(_) => panic!("expected error"),
         Err(ref e) if e.kind() == ErrorKind::WouldBlock => {}
-        Err(e) => panic!("unexpected error {}", e),
+        Err(e) => panic!("unexpected error {e}"),
     }
 }
 
@@ -1010,14 +1000,14 @@ fn peek() {
 
         let (txdone, rxdone) = channel();
 
-        let srv = t!(pool.bind_tcp_listener(&addr));
+        let srv = t!(pool.bind_tcp_listener(addr));
         let _t = thread::spawn(move || {
             let mut cl = t!(srv.accept()).0;
-            cl.write(&[1, 3, 3, 7]).unwrap();
+            cl.write_all(&[1, 3, 3, 7]).unwrap();
             t!(rxdone.recv());
         });
 
-        let mut c = t!(pool.connect_tcp_stream(&addr));
+        let mut c = t!(pool.connect_tcp_stream(addr));
         let mut b = [0; 10];
         for _ in 1..3 {
             let len = c.peek(&mut b).unwrap();
@@ -1030,7 +1020,7 @@ fn peek() {
         match c.peek(&mut b) {
             Ok(_) => panic!("expected error"),
             Err(ref e) if e.kind() == ErrorKind::WouldBlock => {}
-            Err(e) => panic!("unexpected error {}", e),
+            Err(e) => panic!("unexpected error {e}"),
         }
         t!(txdone.send(()));
     })

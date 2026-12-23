@@ -214,7 +214,7 @@ fn open_dir_nofollow() {
 
     // Check various ways of spelling `dir/../symlink_dir`.
     for dir_name in &["dir", "symlink_dir"] {
-        let name = format!("{}/../symlink_dir", dir_name);
+        let name = format!("{dir_name}/../symlink_dir");
         check!(tmpdir.open_dir(&name));
         assert!(tmpdir.open_dir_nofollow(&name).is_err());
     }
@@ -223,11 +223,11 @@ fn open_dir_nofollow() {
     // expansion may end with `/` or a non-symlink).
     for suffix in &[""] {
         for symlink_dir in &["symlink_dot"] {
-            let name = format!("{}{}", symlink_dir, suffix);
+            let name = format!("{symlink_dir}{suffix}");
             check!(tmpdir.open_dir(&name));
             assert!(tmpdir.open_dir_nofollow(&name).is_err());
             for dir_name in &["dir", "symlink_dir"] {
-                let name = format!("{}/../{}", dir_name, name);
+                let name = format!("{dir_name}/../{name}");
                 check!(tmpdir.open_dir(&name));
                 assert!(tmpdir.open_dir_nofollow(&name).is_err());
             }
@@ -244,7 +244,7 @@ fn open_dir_nofollow() {
             "symlink_dir_slashdotdotslash",
             "symlink_dotslash",
         ] {
-            let name = format!("{}{}", symlink_dir, suffix);
+            let name = format!("{symlink_dir}{suffix}");
             #[cfg(windows)]
             {
                 error!(tmpdir.open_dir(&name), 123);
@@ -255,7 +255,7 @@ fn open_dir_nofollow() {
             }
             assert!(tmpdir.open_dir_nofollow(&name).is_err());
             for dir_name in &["dir", "symlink_dir"] {
-                let name = format!("{}/../{}", dir_name, name);
+                let name = format!("{dir_name}/../{name}");
                 #[cfg(windows)]
                 {
                     error!(tmpdir.open_dir(&name), 123);
@@ -273,7 +273,7 @@ fn open_dir_nofollow() {
     // `open_dir_nofollow` can open them.
     for suffix in &["/", "/.", "/./"] {
         for symlink_dir in &["symlink_dir", "symlink_dot"] {
-            let name = format!("{}{}", symlink_dir, suffix);
+            let name = format!("{symlink_dir}{suffix}");
             check!(tmpdir.open_dir(&name));
             // On Windows, a trailing dot is stripped early.
             if cfg!(not(windows)) || suffix != &"/." {
@@ -282,7 +282,7 @@ fn open_dir_nofollow() {
                 assert!(tmpdir.open_dir_nofollow(&name).is_err());
             }
             for dir_name in &["dir", "symlink_dir"] {
-                let name = format!("{}/../{}", dir_name, name);
+                let name = format!("{dir_name}/../{name}");
                 check!(tmpdir.open_dir(&name));
                 // On Windows, a trailing dot is stripped early.
                 if cfg!(not(windows)) || suffix != &"/." {
@@ -305,7 +305,7 @@ fn open_dir_nofollow() {
             "symlink_dir_slashdotdotslash",
             "symlink_dotslash",
         ] {
-            let name = format!("{}{}", symlink_dir, suffix);
+            let name = format!("{symlink_dir}{suffix}");
             #[cfg(windows)]
             {
                 error!(tmpdir.open_dir(&name), 123);
@@ -317,7 +317,7 @@ fn open_dir_nofollow() {
                 check!(tmpdir.open_dir_nofollow(&name));
             }
             for dir_name in &["dir", "symlink_dir"] {
-                let name = format!("{}/../{}", dir_name, name);
+                let name = format!("{dir_name}/../{name}");
                 #[cfg(windows)]
                 {
                     error!(tmpdir.open_dir(&name), 123);
@@ -453,7 +453,7 @@ fn open_dir_nofollow_ambient() {
 
     // Check various ways of spelling `dir/../symlink_dir`.
     for dir_name in &["dir", "symlink_dir"] {
-        let name = format!("{}/../symlink_dir", dir_name);
+        let name = format!("{dir_name}/../symlink_dir");
         check!(Dir::open_ambient_dir(
             dir.path().join(&name),
             ambient_authority()
@@ -464,13 +464,13 @@ fn open_dir_nofollow_ambient() {
     // expansion may end with `/` or a non-symlink).
     for suffix in &[""] {
         for symlink_dir in &["symlink_dot"] {
-            let name = format!("{}{}", symlink_dir, suffix);
+            let name = format!("{symlink_dir}{suffix}");
             check!(Dir::open_ambient_dir(
                 dir.path().join(&name),
                 ambient_authority()
             ));
             for dir_name in &["dir", "symlink_dir"] {
-                let name = format!("{}/../{}", dir_name, name);
+                let name = format!("{dir_name}/../{name}");
                 check!(Dir::open_ambient_dir(
                     dir.path().join(&name),
                     ambient_authority()
@@ -489,7 +489,7 @@ fn open_dir_nofollow_ambient() {
             "symlink_dir_slashdotdotslash",
             "symlink_dotslash",
         ] {
-            let name = format!("{}{}", symlink_dir, suffix);
+            let name = format!("{symlink_dir}{suffix}");
             #[cfg(windows)]
             {
                 error!(
@@ -505,7 +505,7 @@ fn open_dir_nofollow_ambient() {
                 ));
             }
             for dir_name in &["dir", "symlink_dir"] {
-                let name = format!("{}/../{}", dir_name, name);
+                let name = format!("{dir_name}/../{name}");
                 #[cfg(windows)]
                 {
                     error!(
@@ -527,13 +527,13 @@ fn open_dir_nofollow_ambient() {
     // Check those same paths, but with various suffixes appended.
     for suffix in &["/", "/.", "/./"] {
         for symlink_dir in &["symlink_dir", "symlink_dot"] {
-            let name = format!("{}{}", symlink_dir, suffix);
+            let name = format!("{symlink_dir}{suffix}");
             check!(Dir::open_ambient_dir(
                 dir.path().join(&name),
                 ambient_authority()
             ));
             for dir_name in &["dir", "symlink_dir"] {
-                let name = format!("{}/../{}", dir_name, name);
+                let name = format!("{dir_name}/../{name}");
                 check!(Dir::open_ambient_dir(
                     dir.path().join(&name),
                     ambient_authority()
@@ -553,7 +553,7 @@ fn open_dir_nofollow_ambient() {
             "symlink_dir_slashdotdotslash",
             "symlink_dotslash",
         ] {
-            let name = format!("{}{}", symlink_dir, suffix);
+            let name = format!("{symlink_dir}{suffix}");
             #[cfg(windows)]
             {
                 error!(
@@ -569,7 +569,7 @@ fn open_dir_nofollow_ambient() {
                 ));
             }
             for dir_name in &["dir", "symlink_dir"] {
-                let name = format!("{}/../{}", dir_name, name);
+                let name = format!("{dir_name}/../{name}");
                 #[cfg(windows)]
                 {
                     error!(

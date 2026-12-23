@@ -82,7 +82,7 @@ fn test_set_symlink_permissions() {
     match tmpdir.set_symlink_permissions("symlink", permissions.clone()) {
         Ok(()) => {}
         Err(err) if err.raw_os_error() == Some(libc::EOPNOTSUPP) => return,
-        Err(err) => Err(err).unwrap(),
+        Err(err) => panic!("{err:?}"),
     }
     tmpdir
         .set_symlink_permissions("other", permissions.clone())
