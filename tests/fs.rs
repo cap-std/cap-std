@@ -506,7 +506,7 @@ fn file_create_new_via_openoptions_already_exists_error() {
     let file = "file_create_new_error_exists";
     check!(tmpdir.create(file));
     let e = tmpdir
-        .open_with(file, &OpenOptions::new().write(true).create_new(true))
+        .open_with(file, OpenOptions::new().write(true).create_new(true))
         .unwrap_err();
     assert_eq!(e.kind(), ErrorKind::AlreadyExists);
 }
