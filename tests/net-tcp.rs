@@ -171,7 +171,7 @@ fn write_close() {
         let mut stream = t!(acceptor.accept()).0;
         rx.recv().unwrap();
         let buf = [0];
-        match stream.write(&buf) {
+        match stream.write_all(&buf) {
             Ok(..) => {}
             Err(e) => {
                 assert!(
@@ -316,7 +316,7 @@ fn partial_read() {
         let srv = t!(pool.bind_tcp_listener(addr));
         let _t = thread::spawn(move || {
             let mut cl = t!(srv.accept()).0;
-            cl.write(&[10]).unwrap();
+            cl.write_all(&[10]).unwrap();
             let mut b = [0];
             t!(cl.read(&mut b));
             tx.send(()).unwrap();
@@ -1003,7 +1003,7 @@ fn peek() {
         let srv = t!(pool.bind_tcp_listener(addr));
         let _t = thread::spawn(move || {
             let mut cl = t!(srv.accept()).0;
-            cl.write(&[1, 3, 3, 7]).unwrap();
+            cl.write_all(&[1, 3, 3, 7]).unwrap();
             t!(rxdone.recv());
         });
 

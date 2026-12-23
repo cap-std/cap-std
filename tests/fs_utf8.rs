@@ -425,7 +425,7 @@ fn file_test_stat_is_correct_on_is_file() {
         let mut opts = OpenOptions::new();
         let mut fs = check!(tmpdir.open_with(filename, opts.read(true).write(true).create(true)));
         let msg = "hw";
-        fs.write(msg.as_bytes()).unwrap();
+        fs.write_all(msg.as_bytes()).unwrap();
 
         let fstat_res = check!(fs.metadata());
         assert!(fstat_res.is_file());
