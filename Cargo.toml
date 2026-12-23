@@ -94,3 +94,4 @@ unused_qualifications = "deny"
 
 [workspace.lints.clippy]
 needless_borrows_for_generic_args = "deny"
+to_string_in_format_args = "deny"
