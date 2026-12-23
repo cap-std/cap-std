@@ -93,6 +93,8 @@ unsafe_op_in_unsafe_fn = "deny"
 unused_qualifications = "deny"
 
 [workspace.lints.clippy]
+err_expect = "deny"
 needless_borrow = "deny"
 needless_borrows_for_generic_args = "deny"
+ok_expect = "deny"
 to_string_in_format_args = "deny"
