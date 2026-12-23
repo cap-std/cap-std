@@ -1225,11 +1225,11 @@ fn nodelay() {
         .unwrap()
         .connect_into_tcp_stream(socket));
 
-    assert_eq!(false, t!(stream.nodelay()));
+    assert!(!t!(stream.nodelay()));
     t!(stream.set_nodelay(true));
-    assert_eq!(true, t!(stream.nodelay()));
+    assert!(t!(stream.nodelay()));
     t!(stream.set_nodelay(false));
-    assert_eq!(false, t!(stream.nodelay()));
+    assert!(!t!(stream.nodelay()));
 }
 
 #[test]

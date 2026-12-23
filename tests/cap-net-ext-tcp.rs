@@ -1053,11 +1053,11 @@ fn nodelay() {
     let socket = TcpListener::new(AddressFamily::Ipv4, Blocking::Yes).unwrap();
     let stream = t!(pool.connect_into_tcp_stream(socket, ("localhost", addr.port())));
 
-    assert_eq!(false, t!(stream.nodelay()));
+    assert!(!t!(stream.nodelay()));
     t!(stream.set_nodelay(true));
-    assert_eq!(true, t!(stream.nodelay()));
+    assert!(t!(stream.nodelay()));
     t!(stream.set_nodelay(false));
-    assert_eq!(false, t!(stream.nodelay()));
+    assert!(!t!(stream.nodelay()));
 }
 
 #[test]

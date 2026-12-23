@@ -935,11 +935,11 @@ fn nodelay() {
 
     let stream = t!(pool.connect_tcp_stream(("localhost", addr.port())));
 
-    assert_eq!(false, t!(stream.nodelay()));
+    assert!(!t!(stream.nodelay()));
     t!(stream.set_nodelay(true));
-    assert_eq!(true, t!(stream.nodelay()));
+    assert!(t!(stream.nodelay()));
     t!(stream.set_nodelay(false));
-    assert_eq!(false, t!(stream.nodelay()));
+    assert!(!t!(stream.nodelay()));
 }
 
 #[test]
