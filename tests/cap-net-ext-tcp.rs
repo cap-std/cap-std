@@ -77,13 +77,13 @@ fn listen_localhost() {
     }
 
     let listener = TcpListener::new(AddressFamily::Ipv4, Blocking::Yes).unwrap();
-    t!(pool.bind_existing_tcp_listener(&listener, &socket_addr));
+    t!(pool.bind_existing_tcp_listener(&listener, socket_addr));
     listener.listen(None).unwrap();
 
     let _t = thread::spawn(move || {
         let socket = TcpListener::new(AddressFamily::Ipv4, Blocking::Yes).unwrap();
         let mut stream =
-            t!(pool.connect_into_tcp_stream(socket, &("localhost", socket_addr.port())));
+            t!(pool.connect_into_tcp_stream(socket, ("localhost", socket_addr.port())));
         t!(stream.write(&[144]));
     });
 
@@ -101,7 +101,7 @@ fn connect_loopback() {
 
         let acceptor =
             TcpListener::new(AddressFamily::of_socket_addr(addr), Blocking::Yes).unwrap();
-        t!(pool.bind_existing_tcp_listener(&acceptor, &addr));
+        t!(pool.bind_existing_tcp_listener(&acceptor, addr));
         acceptor.listen(None).unwrap();
 
         let _t = thread::spawn(move || {
@@ -111,7 +111,7 @@ fn connect_loopback() {
             };
             let socket =
                 TcpListener::new(AddressFamily::of_socket_addr(addr), Blocking::Yes).unwrap();
-            let mut stream = t!(pool.connect_into_tcp_stream(socket, &(host, addr.port())));
+            let mut stream = t!(pool.connect_into_tcp_stream(socket, (host, addr.port())));
             t!(stream.write(&[66]));
         });
 
@@ -130,14 +130,14 @@ fn smoke_test() {
 
         let acceptor =
             TcpListener::new(AddressFamily::of_socket_addr(addr), Blocking::Yes).unwrap();
-        t!(pool.bind_existing_tcp_listener(&acceptor, &addr));
+        t!(pool.bind_existing_tcp_listener(&acceptor, addr));
         acceptor.listen(None).unwrap();
 
         let (tx, rx) = channel();
         let _t = thread::spawn(move || {
             let socket =
                 TcpListener::new(AddressFamily::of_socket_addr(addr), Blocking::Yes).unwrap();
-            let mut stream = t!(pool.connect_into_tcp_stream(socket, &addr));
+            let mut stream = t!(pool.connect_into_tcp_stream(socket, addr));
             t!(stream.write(&[99]));
             tx.send(t!(stream.local_addr())).unwrap();
         });
@@ -158,13 +158,13 @@ fn read_eof() {
 
         let acceptor =
             TcpListener::new(AddressFamily::of_socket_addr(addr), Blocking::Yes).unwrap();
-        t!(pool.bind_existing_tcp_listener(&acceptor, &addr));
+        t!(pool.bind_existing_tcp_listener(&acceptor, addr));
         acceptor.listen(None).unwrap();
 
         let _t = thread::spawn(move || {
             let socket =
                 TcpListener::new(AddressFamily::of_socket_addr(addr), Blocking::Yes).unwrap();
-            let _stream = t!(pool.connect_into_tcp_stream(socket, &addr));
+            let _stream = t!(pool.connect_into_tcp_stream(socket, addr));
             // Close
         });
 
@@ -185,14 +185,14 @@ fn write_close() {
 
         let acceptor =
             TcpListener::new(AddressFamily::of_socket_addr(addr), Blocking::Yes).unwrap();
-        t!(pool.bind_existing_tcp_listener(&acceptor, &addr));
+        t!(pool.bind_existing_tcp_listener(&acceptor, addr));
         acceptor.listen(None).unwrap();
 
         let (tx, rx) = channel();
         let _t = thread::spawn(move || {
             let socket =
                 TcpListener::new(AddressFamily::of_socket_addr(addr), Blocking::Yes).unwrap();
-            drop(t!(pool.connect_into_tcp_stream(socket, &addr)));
+            drop(t!(pool.connect_into_tcp_stream(socket, addr)));
             tx.send(()).unwrap();
         });
 
@@ -223,14 +223,14 @@ fn multiple_connect_serial() {
         let max = 10;
         let acceptor =
             TcpListener::new(AddressFamily::of_socket_addr(addr), Blocking::Yes).unwrap();
-        t!(pool.bind_existing_tcp_listener(&acceptor, &addr));
+        t!(pool.bind_existing_tcp_listener(&acceptor, addr));
         acceptor.listen(None).unwrap();
 
         let _t = thread::spawn(move || {
             for _ in 0..max {
                 let socket =
                     TcpListener::new(AddressFamily::of_socket_addr(addr), Blocking::Yes).unwrap();
-                let mut stream = t!(pool.connect_into_tcp_stream(socket, &addr));
+                let mut stream = t!(pool.connect_into_tcp_stream(socket, addr));
                 t!(stream.write(&[99]));
             }
         });
@@ -253,7 +253,7 @@ fn multiple_connect_interleaved_greedy_schedule() {
 
         let acceptor =
             TcpListener::new(AddressFamily::of_socket_addr(addr), Blocking::Yes).unwrap();
-        t!(pool.bind_existing_tcp_listener(&acceptor, &addr));
+        t!(pool.bind_existing_tcp_listener(&acceptor, addr));
         acceptor.listen(None).unwrap();
 
         let _t = thread::spawn(move || {
@@ -280,7 +280,7 @@ fn multiple_connect_interleaved_greedy_schedule() {
         let t = thread::spawn(move || {
             let socket =
                 TcpListener::new(AddressFamily::of_socket_addr(addr), Blocking::Yes).unwrap();
-            let mut stream = t!(pool.connect_into_tcp_stream(socket, &addr));
+            let mut stream = t!(pool.connect_into_tcp_stream(socket, addr));
             // Connect again before writing
             connect(i + 1, addr, pool);
             t!(stream.write(&[i as u8]));
@@ -298,7 +298,7 @@ fn multiple_connect_interleaved_lazy_schedule() {
 
         let acceptor =
             TcpListener::new(AddressFamily::of_socket_addr(addr), Blocking::Yes).unwrap();
-        t!(pool.bind_existing_tcp_listener(&acceptor, &addr));
+        t!(pool.bind_existing_tcp_listener(&acceptor, addr));
         acceptor.listen(None).unwrap();
 
         let _t = thread::spawn(move || {
@@ -324,7 +324,7 @@ fn multiple_connect_interleaved_lazy_schedule() {
         let t = thread::spawn(move || {
             let socket =
                 TcpListener::new(AddressFamily::of_socket_addr(addr), Blocking::Yes).unwrap();
-            let mut stream = t!(pool.connect_into_tcp_stream(socket, &addr));
+            let mut stream = t!(pool.connect_into_tcp_stream(socket, addr));
             connect(i + 1, addr, pool);
             t!(stream.write(&[99]));
         });
@@ -340,7 +340,7 @@ fn socket_and_peer_name() {
 
         let listener =
             TcpListener::new(AddressFamily::of_socket_addr(addr), Blocking::Yes).unwrap();
-        t!(pool.bind_existing_tcp_listener(&listener, &addr));
+        t!(pool.bind_existing_tcp_listener(&listener, addr));
         listener.listen(None).unwrap();
         let so_name = t!(listener.local_addr());
         assert_eq!(addr, so_name);
@@ -349,7 +349,7 @@ fn socket_and_peer_name() {
         });
 
         let socket = TcpListener::new(AddressFamily::of_socket_addr(addr), Blocking::Yes).unwrap();
-        let stream = t!(pool.connect_into_tcp_stream(socket, &addr));
+        let stream = t!(pool.connect_into_tcp_stream(socket, addr));
         assert_eq!(addr, t!(stream.peer_addr()));
     })
 }
@@ -362,7 +362,7 @@ fn partial_read() {
 
         let (tx, rx) = channel();
         let srv = TcpListener::new(AddressFamily::of_socket_addr(addr), Blocking::Yes).unwrap();
-        t!(pool.bind_existing_tcp_listener(&srv, &addr));
+        t!(pool.bind_existing_tcp_listener(&srv, addr));
         srv.listen(None).unwrap();
         let _t = thread::spawn(move || {
             let mut cl = t!(srv.accept()).0;
@@ -373,7 +373,7 @@ fn partial_read() {
         });
 
         let socket = TcpListener::new(AddressFamily::of_socket_addr(addr), Blocking::Yes).unwrap();
-        let mut c = t!(pool.connect_into_tcp_stream(socket, &addr));
+        let mut c = t!(pool.connect_into_tcp_stream(socket, addr));
         let mut b = [0; 10];
         assert_eq!(c.read(&mut b).unwrap(), 1);
         t!(c.write(&[1]));
@@ -388,10 +388,10 @@ fn read_vectored() {
         pool.insert_socket_addr(addr, ambient_authority());
 
         let srv = TcpListener::new(AddressFamily::of_socket_addr(addr), Blocking::Yes).unwrap();
-        t!(pool.bind_existing_tcp_listener(&srv, &addr));
+        t!(pool.bind_existing_tcp_listener(&srv, addr));
         srv.listen(None).unwrap();
         let socket = TcpListener::new(AddressFamily::of_socket_addr(addr), Blocking::Yes).unwrap();
-        let mut s1 = t!(pool.connect_into_tcp_stream(socket, &addr));
+        let mut s1 = t!(pool.connect_into_tcp_stream(socket, addr));
         let mut s2 = t!(srv.accept()).0;
 
         let len = s1.write(&[10, 11, 12]).unwrap();
@@ -421,10 +421,10 @@ fn write_vectored() {
         pool.insert_socket_addr(addr, ambient_authority());
 
         let srv = TcpListener::new(AddressFamily::of_socket_addr(addr), Blocking::Yes).unwrap();
-        t!(pool.bind_existing_tcp_listener(&srv, &addr));
+        t!(pool.bind_existing_tcp_listener(&srv, addr));
         srv.listen(None).unwrap();
         let socket = TcpListener::new(AddressFamily::of_socket_addr(addr), Blocking::Yes).unwrap();
-        let mut s1 = t!(pool.connect_into_tcp_stream(socket, &addr));
+        let mut s1 = t!(pool.connect_into_tcp_stream(socket, addr));
         let mut s2 = t!(srv.accept()).0;
 
         let a = [];
@@ -454,11 +454,11 @@ fn double_bind() {
 
         let listener1 =
             TcpListener::new(AddressFamily::of_socket_addr(addr), Blocking::Yes).unwrap();
-        t!(pool.bind_existing_tcp_listener(&listener1, &addr));
+        t!(pool.bind_existing_tcp_listener(&listener1, addr));
         listener1.listen(None).unwrap();
         let listener2 =
             TcpListener::new(AddressFamily::of_socket_addr(addr), Blocking::Yes).unwrap();
-        match pool.bind_existing_tcp_listener(&listener2, &addr) {
+        match pool.bind_existing_tcp_listener(&listener2, addr) {
             Ok(()) => panic!(
                 "This system (perhaps due to options set by pool.bind_existing_tcp_listener) \
                  permits double binding: {:?} and {:?}",
@@ -486,13 +486,13 @@ fn tcp_clone_smoke() {
 
         let acceptor =
             TcpListener::new(AddressFamily::of_socket_addr(addr), Blocking::Yes).unwrap();
-        t!(pool.bind_existing_tcp_listener(&acceptor, &addr));
+        t!(pool.bind_existing_tcp_listener(&acceptor, addr));
         acceptor.listen(None).unwrap();
 
         let _t = thread::spawn(move || {
             let socket =
                 TcpListener::new(AddressFamily::of_socket_addr(addr), Blocking::Yes).unwrap();
-            let mut s = t!(pool.connect_into_tcp_stream(socket, &addr));
+            let mut s = t!(pool.connect_into_tcp_stream(socket, addr));
             let mut buf = [0, 0];
             assert_eq!(s.read(&mut buf).unwrap(), 1);
             assert_eq!(buf[0], 1);
@@ -525,7 +525,7 @@ fn tcp_clone_two_read() {
 
         let acceptor =
             TcpListener::new(AddressFamily::of_socket_addr(addr), Blocking::Yes).unwrap();
-        t!(pool.bind_existing_tcp_listener(&acceptor, &addr));
+        t!(pool.bind_existing_tcp_listener(&acceptor, addr));
         acceptor.listen(None).unwrap();
         let (tx1, rx) = channel();
         let tx2 = tx1.clone();
@@ -533,7 +533,7 @@ fn tcp_clone_two_read() {
         let _t = thread::spawn(move || {
             let socket =
                 TcpListener::new(AddressFamily::of_socket_addr(addr), Blocking::Yes).unwrap();
-            let mut s = t!(pool.connect_into_tcp_stream(socket, &addr));
+            let mut s = t!(pool.connect_into_tcp_stream(socket, addr));
             t!(s.write(&[1]));
             rx.recv().unwrap();
             t!(s.write(&[2]));
@@ -567,13 +567,13 @@ fn tcp_clone_two_write() {
 
         let acceptor =
             TcpListener::new(AddressFamily::of_socket_addr(addr), Blocking::Yes).unwrap();
-        t!(pool.bind_existing_tcp_listener(&acceptor, &addr));
+        t!(pool.bind_existing_tcp_listener(&acceptor, addr));
         acceptor.listen(None).unwrap();
 
         let _t = thread::spawn(move || {
             let socket =
                 TcpListener::new(AddressFamily::of_socket_addr(addr), Blocking::Yes).unwrap();
-            let mut s = t!(pool.connect_into_tcp_stream(socket, &addr));
+            let mut s = t!(pool.connect_into_tcp_stream(socket, addr));
             let mut buf = [0, 1];
             t!(s.read(&mut buf));
             t!(s.read(&mut buf));
@@ -603,7 +603,7 @@ fn shutdown_smoke() {
         pool.insert_socket_addr(addr, ambient_authority());
 
         let a = TcpListener::new(AddressFamily::of_socket_addr(addr), Blocking::Yes).unwrap();
-        t!(pool.bind_existing_tcp_listener(&a, &addr));
+        t!(pool.bind_existing_tcp_listener(&a, addr));
         a.listen(None).unwrap();
         let _t = thread::spawn(move || {
             let mut c = t!(a.accept()).0;
@@ -613,7 +613,7 @@ fn shutdown_smoke() {
         });
 
         let socket = TcpListener::new(AddressFamily::of_socket_addr(addr), Blocking::Yes).unwrap();
-        let mut s = t!(pool.connect_into_tcp_stream(socket, &addr));
+        let mut s = t!(pool.connect_into_tcp_stream(socket, addr));
         t!(s.shutdown(Shutdown::Write));
         assert!(s.write(&[1]).is_err());
         let mut b = [0, 0];
@@ -631,7 +631,7 @@ fn close_readwrite_smoke() {
         pool.insert_socket_addr(addr, ambient_authority());
 
         let a = TcpListener::new(AddressFamily::of_socket_addr(addr), Blocking::Yes).unwrap();
-        t!(pool.bind_existing_tcp_listener(&a, &addr));
+        t!(pool.bind_existing_tcp_listener(&a, addr));
         a.listen(None).unwrap();
         let (tx, rx) = channel::<()>();
         let _t = thread::spawn(move || {
@@ -641,7 +641,7 @@ fn close_readwrite_smoke() {
 
         let mut b = [0];
         let socket = TcpListener::new(AddressFamily::of_socket_addr(addr), Blocking::Yes).unwrap();
-        let mut s = t!(pool.connect_into_tcp_stream(socket, &addr));
+        let mut s = t!(pool.connect_into_tcp_stream(socket, addr));
         let mut s2 = t!(s.try_clone());
 
         // closing should prevent reads/writes
@@ -677,7 +677,7 @@ fn close_read_wakes_up() {
         pool.insert_socket_addr(addr, ambient_authority());
 
         let a = TcpListener::new(AddressFamily::of_socket_addr(addr), Blocking::Yes).unwrap();
-        t!(pool.bind_existing_tcp_listener(&a, &addr));
+        t!(pool.bind_existing_tcp_listener(&a, addr));
         a.listen(None).unwrap();
         let (tx1, rx) = channel::<()>();
         let _t = thread::spawn(move || {
@@ -686,7 +686,7 @@ fn close_read_wakes_up() {
         });
 
         let socket = TcpListener::new(AddressFamily::of_socket_addr(addr), Blocking::Yes).unwrap();
-        let s = t!(pool.connect_into_tcp_stream(socket, &addr));
+        let s = t!(pool.connect_into_tcp_stream(socket, addr));
         let s2 = t!(s.try_clone());
         let (tx, rx) = channel();
         let _t = thread::spawn(move || {
@@ -710,7 +710,7 @@ fn clone_while_reading() {
         pool.insert_socket_addr(addr, ambient_authority());
 
         let accept = TcpListener::new(AddressFamily::of_socket_addr(addr), Blocking::Yes).unwrap();
-        t!(pool.bind_existing_tcp_listener(&accept, &addr));
+        t!(pool.bind_existing_tcp_listener(&accept, addr));
         accept.listen(None).unwrap();
 
         // Enqueue a thread to write to a socket
@@ -720,7 +720,7 @@ fn clone_while_reading() {
         let _t = thread::spawn(move || {
             let socket =
                 TcpListener::new(AddressFamily::of_socket_addr(addr), Blocking::Yes).unwrap();
-            let mut tcp = t!(pool.connect_into_tcp_stream(socket, &addr));
+            let mut tcp = t!(pool.connect_into_tcp_stream(socket, addr));
             rx.recv().unwrap();
             t!(tcp.write(&[0]));
             txdone2.send(()).unwrap();
@@ -757,7 +757,7 @@ fn clone_accept_smoke() {
         pool.insert_socket_addr(addr, ambient_authority());
 
         let a = TcpListener::new(AddressFamily::of_socket_addr(addr), Blocking::Yes).unwrap();
-        t!(pool.bind_existing_tcp_listener(&a, &addr));
+        t!(pool.bind_existing_tcp_listener(&a, addr));
         a.listen(None).unwrap();
         let a2 = t!(a.try_clone());
 
@@ -765,13 +765,13 @@ fn clone_accept_smoke() {
         let _t = thread::spawn(move || {
             let socket =
                 TcpListener::new(AddressFamily::of_socket_addr(addr), Blocking::Yes).unwrap();
-            let _ = p.connect_into_tcp_stream(socket, &addr);
+            let _ = p.connect_into_tcp_stream(socket, addr);
         });
         let p = pool.clone();
         let _t = thread::spawn(move || {
             let socket =
                 TcpListener::new(AddressFamily::of_socket_addr(addr), Blocking::Yes).unwrap();
-            let _ = p.connect_into_tcp_stream(socket, &addr);
+            let _ = p.connect_into_tcp_stream(socket, addr);
         });
 
         t!(a.accept());
@@ -786,7 +786,7 @@ fn clone_accept_concurrent() {
         pool.insert_socket_addr(addr, ambient_authority());
 
         let a = TcpListener::new(AddressFamily::of_socket_addr(addr), Blocking::Yes).unwrap();
-        t!(pool.bind_existing_tcp_listener(&a, &addr));
+        t!(pool.bind_existing_tcp_listener(&a, addr));
         a.listen(None).unwrap();
         let a2 = t!(a.try_clone());
 
@@ -804,13 +804,13 @@ fn clone_accept_concurrent() {
         let _t = thread::spawn(move || {
             let socket =
                 TcpListener::new(AddressFamily::of_socket_addr(addr), Blocking::Yes).unwrap();
-            let _ = p.connect_into_tcp_stream(socket, &addr);
+            let _ = p.connect_into_tcp_stream(socket, addr);
         });
         let p = pool.clone();
         let _t = thread::spawn(move || {
             let socket =
                 TcpListener::new(AddressFamily::of_socket_addr(addr), Blocking::Yes).unwrap();
-            let _ = p.connect_into_tcp_stream(socket, &addr);
+            let _ = p.connect_into_tcp_stream(socket, addr);
         });
 
         rx.recv().unwrap();
@@ -855,7 +855,7 @@ fn debug() {
     }
 
     let listener = TcpListener::new(AddressFamily::Ipv4, Blocking::Yes).unwrap();
-    t!(pool.bind_existing_tcp_listener(&listener, &socket_addr));
+    t!(pool.bind_existing_tcp_listener(&listener, socket_addr));
     listener.listen(None).unwrap();
     let compare = format!(
         "TcpListener {{ addr: {:?}, {}: {:?} }}",
@@ -866,7 +866,7 @@ fn debug() {
     assert_eq!(format!("{:?}", listener), compare);
 
     let socket = TcpListener::new(AddressFamily::Ipv4, Blocking::Yes).unwrap();
-    let stream = t!(pool.connect_into_tcp_stream(socket, &("localhost", socket_addr.port())));
+    let stream = t!(pool.connect_into_tcp_stream(socket, ("localhost", socket_addr.port())));
     let compare = format!(
         "TcpStream {{ addr: {:?}, peer: {:?}, {}: {:?} }}",
         render_socket_addr(&stream.local_addr().unwrap()),
@@ -899,11 +899,11 @@ fn timeouts() {
     }
 
     let listener = TcpListener::new(AddressFamily::Ipv4, Blocking::Yes).unwrap();
-    t!(pool.bind_existing_tcp_listener(&listener, &addr));
+    t!(pool.bind_existing_tcp_listener(&listener, addr));
     listener.listen(None).unwrap();
 
     let socket = TcpListener::new(AddressFamily::Ipv4, Blocking::Yes).unwrap();
-    let stream = t!(pool.connect_into_tcp_stream(socket, &("localhost", addr.port())));
+    let stream = t!(pool.connect_into_tcp_stream(socket, ("localhost", addr.port())));
     let dur = Duration::new(15410, 0);
 
     assert_eq!(None, t!(stream.read_timeout()));
@@ -939,11 +939,11 @@ fn test_read_timeout() {
     }
 
     let listener = TcpListener::new(AddressFamily::Ipv4, Blocking::Yes).unwrap();
-    t!(pool.bind_existing_tcp_listener(&listener, &addr));
+    t!(pool.bind_existing_tcp_listener(&listener, addr));
     listener.listen(None).unwrap();
 
     let socket = TcpListener::new(AddressFamily::Ipv4, Blocking::Yes).unwrap();
-    let mut stream = t!(pool.connect_into_tcp_stream(socket, &("localhost", addr.port())));
+    let mut stream = t!(pool.connect_into_tcp_stream(socket, ("localhost", addr.port())));
     t!(stream.set_read_timeout(Some(Duration::from_millis(1000))));
 
     let mut buf = [0; 10];
@@ -977,11 +977,11 @@ fn test_read_with_timeout() {
     }
 
     let listener = TcpListener::new(AddressFamily::Ipv4, Blocking::Yes).unwrap();
-    t!(pool.bind_existing_tcp_listener(&listener, &addr));
+    t!(pool.bind_existing_tcp_listener(&listener, addr));
     listener.listen(None).unwrap();
 
     let socket = TcpListener::new(AddressFamily::Ipv4, Blocking::Yes).unwrap();
-    let mut stream = t!(pool.connect_into_tcp_stream(socket, &("localhost", addr.port())));
+    let mut stream = t!(pool.connect_into_tcp_stream(socket, ("localhost", addr.port())));
     t!(stream.set_read_timeout(Some(Duration::from_millis(1000))));
 
     let mut other_end = t!(listener.accept()).0;
@@ -1016,10 +1016,10 @@ fn test_timeout_zero_duration() {
     pool.insert_socket_addr(addr, ambient_authority());
 
     let listener = TcpListener::new(AddressFamily::Ipv4, Blocking::Yes).unwrap();
-    t!(pool.bind_existing_tcp_listener(&listener, &addr));
+    t!(pool.bind_existing_tcp_listener(&listener, addr));
     listener.listen(None).unwrap();
     let socket = TcpListener::new(AddressFamily::Ipv4, Blocking::Yes).unwrap();
-    let stream = t!(pool.connect_into_tcp_stream(socket, &addr));
+    let stream = t!(pool.connect_into_tcp_stream(socket, addr));
 
     let result = stream.set_write_timeout(Some(Duration::new(0, 0)));
     let err = result.unwrap_err();
@@ -1047,11 +1047,11 @@ fn nodelay() {
     }
 
     let _listener = TcpListener::new(AddressFamily::Ipv4, Blocking::Yes).unwrap();
-    t!(pool.bind_existing_tcp_listener(&_listener, &addr));
+    t!(pool.bind_existing_tcp_listener(&_listener, addr));
     _listener.listen(None).unwrap();
 
     let socket = TcpListener::new(AddressFamily::Ipv4, Blocking::Yes).unwrap();
-    let stream = t!(pool.connect_into_tcp_stream(socket, &("localhost", addr.port())));
+    let stream = t!(pool.connect_into_tcp_stream(socket, ("localhost", addr.port())));
 
     assert_eq!(false, t!(stream.nodelay()));
     t!(stream.set_nodelay(true));
@@ -1077,14 +1077,14 @@ fn ttl() {
     }
 
     let listener = TcpListener::new(AddressFamily::Ipv4, Blocking::Yes).unwrap();
-    t!(pool.bind_existing_tcp_listener(&listener, &addr));
+    t!(pool.bind_existing_tcp_listener(&listener, addr));
     listener.listen(None).unwrap();
 
     t!(listener.set_ttl(ttl));
     assert_eq!(ttl, t!(listener.ttl()));
 
     let socket = TcpListener::new(AddressFamily::Ipv4, Blocking::Yes).unwrap();
-    let stream = t!(pool.connect_into_tcp_stream(socket, &("localhost", addr.port())));
+    let stream = t!(pool.connect_into_tcp_stream(socket, ("localhost", addr.port())));
 
     t!(stream.set_ttl(ttl));
     assert_eq!(ttl, t!(stream.ttl()));
@@ -1105,14 +1105,14 @@ fn set_nonblocking() {
     }
 
     let listener = TcpListener::new(AddressFamily::Ipv4, Blocking::Yes).unwrap();
-    t!(pool.bind_existing_tcp_listener(&listener, &addr));
+    t!(pool.bind_existing_tcp_listener(&listener, addr));
     listener.listen(None).unwrap();
 
     t!(listener.set_nonblocking(true));
     t!(listener.set_nonblocking(false));
 
     let socket = TcpListener::new(AddressFamily::Ipv4, Blocking::Yes).unwrap();
-    let mut stream = t!(pool.connect_into_tcp_stream(socket, &("localhost", addr.port())));
+    let mut stream = t!(pool.connect_into_tcp_stream(socket, ("localhost", addr.port())));
 
     t!(stream.set_nonblocking(false));
     t!(stream.set_nonblocking(true));
@@ -1135,7 +1135,7 @@ fn peek() {
         let (txdone, rxdone) = channel();
 
         let srv = TcpListener::new(AddressFamily::of_socket_addr(addr), Blocking::Yes).unwrap();
-        t!(pool.bind_existing_tcp_listener(&srv, &addr));
+        t!(pool.bind_existing_tcp_listener(&srv, addr));
         srv.listen(None).unwrap();
         let _t = thread::spawn(move || {
             let mut cl = t!(srv.accept()).0;
@@ -1144,7 +1144,7 @@ fn peek() {
         });
 
         let socket = TcpListener::new(AddressFamily::of_socket_addr(addr), Blocking::Yes).unwrap();
-        let mut c = t!(pool.connect_into_tcp_stream(socket, &addr));
+        let mut c = t!(pool.connect_into_tcp_stream(socket, addr));
         let mut b = [0; 10];
         for _ in 1..3 {
             let len = c.peek(&mut b).unwrap();
