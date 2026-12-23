@@ -32,6 +32,12 @@ fn _is_file_read_write(fd: BorrowedFd<'_>) -> io::Result<(bool, bool)> {
         return Ok((false, false));
     }
 
+    // Check for the macOS equivalent of `O_PATH`. macOS masks the access mode if `O_EXEC`.
+    #[cfg(target_os = "macos")]
+    if mode.contains(crate::fs::target_o_path()) {
+        return Ok((false, false));
+    }
+
     // Use `RWMODE` rather than `ACCMODE` as `ACCMODE` may include `O_PATH`.
     // We handled `O_PATH` above.
     match mode & OFlags::RWMODE {
