@@ -279,7 +279,7 @@ mod test {
         // Base case, verify we clean up on drop
         let tf = TempFile::new(&td).unwrap();
         drop(tf);
-        assert_eq!(td.entries()?.into_iter().count(), 0);
+        assert_eq!(td.entries()?.count(), 0);
 
         let mut tf = TempFile::new(&td)?;
         // Test that we created with the right permissions
@@ -296,12 +296,12 @@ mod test {
         // And that we can write
         tf.write_all(b"hello world")?;
         drop(tf);
-        assert_eq!(td.entries()?.into_iter().count(), 0);
+        assert_eq!(td.entries()?.count(), 0);
 
         let mut tf = TempFile::new(&td)?;
         tf.write_all(b"hello world")?;
         tf.replace("testfile").unwrap();
-        assert_eq!(td.entries()?.into_iter().count(), 1);
+        assert_eq!(td.entries()?.count(), 1);
 
         assert_eq!(td.read("testfile")?, b"hello world");
 
