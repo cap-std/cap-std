@@ -68,7 +68,7 @@ pub fn got_symlink_permission(tmpdir: &TempDir) -> bool {
     }
     let link = "some_hopefully_unique_link_name";
 
-    match symlink_file(r"nonexisting_target", tmpdir, link) {
+    match symlink_file("nonexisting_target", tmpdir, link) {
         // ERROR_PRIVILEGE_NOT_HELD = 1314
         Err(ref err) if err.raw_os_error() == Some(1314) => false,
         Ok(_) | Err(_) => true,
