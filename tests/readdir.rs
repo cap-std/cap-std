@@ -14,7 +14,7 @@ fn test_dir_entries() {
 
     let entries = dir_entries(tmpdir.path());
     assert!(
-        entries.get("file1").is_some(),
+        entries.contains_key("file1"),
         "directory contains `file1`: {entries:?}"
     );
     assert_eq!(entries.len(), 1);
@@ -22,11 +22,11 @@ fn test_dir_entries() {
     let _f2 = std::fs::File::create(tmpdir.path().join("file2")).expect("create file1");
     let entries = dir_entries(tmpdir.path());
     assert!(
-        entries.get("file1").is_some(),
+        entries.contains_key("file1"),
         "directory contains `file1`: {entries:?}"
     );
     assert!(
-        entries.get("file2").is_some(),
+        entries.contains_key("file2"),
         "directory contains `file2`: {entries:?}"
     );
     assert_eq!(entries.len(), 2);
@@ -44,7 +44,7 @@ fn test_reread_entries() {
 
     let entries = read_entries(&dir);
     assert!(
-        entries.get("file1").is_some(),
+        entries.contains_key("file1"),
         "directory contains `file1`: {entries:?}"
     );
     assert_eq!(entries.len(), 1);
@@ -52,11 +52,11 @@ fn test_reread_entries() {
     let _f2 = std::fs::File::create(tmpdir.path().join("file2")).expect("create file1");
     let entries = read_entries(&dir);
     assert!(
-        entries.get("file1").is_some(),
+        entries.contains_key("file1"),
         "directory contains `file1`: {entries:?}"
     );
     assert!(
-        entries.get("file2").is_some(),
+        entries.contains_key("file2"),
         "directory contains `file2`: {entries:?}"
     );
     assert_eq!(entries.len(), 2);
@@ -72,7 +72,7 @@ fn read_entries(dir: &Dir) -> HashMap<String, DirEntry> {
     for e in dir.entries().unwrap() {
         let e = e.expect("non-error entry");
         let name = e.file_name().to_str().expect("utf8 filename").to_owned();
-        assert!(out.get(&name).is_none(), "name already read: {name}");
+        assert!(!out.contains_key(&name), "name already read: {name}");
         out.insert(name, e);
     }
     out
