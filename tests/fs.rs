@@ -155,7 +155,7 @@ fn file_test_io_non_positional_read() {
 fn file_test_io_seek_and_tell_smoke_test() {
     let message = "ten-four";
     let mut read_mem = [0; 4];
-    let set_cursor = 4 as u64;
+    let set_cursor = 4u64;
     let tell_pos_pre_read;
     let tell_pos_post_read;
     let tmpdir = tmpdir();

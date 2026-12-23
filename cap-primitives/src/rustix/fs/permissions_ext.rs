@@ -50,6 +50,7 @@ impl ImplPermissionsExt {
 }
 
 #[cfg(not(target_os = "wasi"))]
+#[allow(clippy::unnecessary_cast, reason = "portability")]
 impl crate::fs::PermissionsExt for ImplPermissionsExt {
     fn mode(&self) -> u32 {
         self.mode as u32
