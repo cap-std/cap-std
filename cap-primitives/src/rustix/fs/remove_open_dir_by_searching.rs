@@ -8,7 +8,7 @@ use std::{fs, io};
 pub(crate) fn remove_open_dir_by_searching(dir: fs::File) -> io::Result<()> {
     let metadata = Metadata::from_file(&dir)?;
     let mut iter = read_dir_unchecked(&dir, Component::ParentDir.as_ref(), FollowSymlinks::No)?;
-    while let Some(child) = iter.next() {
+    for child in iter.by_ref() {
         let child = child?;
 
         // Test if the child we found by iteration matches the directory we're
