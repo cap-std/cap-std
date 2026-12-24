@@ -81,7 +81,6 @@ fn instant_math_is_associative() {
 #[test]
 fn instant_duration_since_saturates() {
     let a = MonotonicClock::new(ambient_authority()).now();
-    let _ = (a - Duration::new(1, 0)).duration_since(a);
     assert_eq!((a - Duration::new(1, 0)).duration_since(a), Duration::ZERO);
 }
 
