@@ -89,27 +89,22 @@ fn check_remove_file(
         }
 
         other => panic!(
-            "inconsistent remove_file checks: start='{:?}' path='{}':\n{:#?}",
-            start,
+            "inconsistent remove_file checks: start='{start:?}' path='{}':\n{other:#?}",
             path.display(),
-            other,
         ),
     }
 
     match (result, stat_after) {
         (Ok(()), Ok(_unchecked_metadata)) => panic!(
-            "file still exists after remove_file start='{:?}', path='{}'",
-            start,
+            "file still exists after remove_file start='{start:?}', path='{}'",
             path.display()
         ),
         (Err(e), Ok(unchecked_metadata)) => match e.kind() {
             IsADirectory => assert!(unchecked_metadata.is_dir()),
             PermissionDenied => (),
             _ => panic!(
-                "unexpected error removing file start='{:?}', path='{}': {:?}",
-                start,
-                path.display(),
-                e
+                "unexpected error removing file start='{start:?}', path='{}': {e:?}",
+                path.display()
             ),
         },
         (Ok(()), Err(_unchecked_error)) => (),

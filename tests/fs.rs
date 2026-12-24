@@ -1026,10 +1026,6 @@ fn links_work() {
         check!(tmpdir.metadata(out)).len(),
         check!(tmpdir.metadata(input)).len()
     );
-    assert_eq!(
-        check!(tmpdir.metadata(out)).len(),
-        check!(tmpdir.metadata(input)).len()
-    );
     let mut v = Vec::new();
     check!(check!(tmpdir.open(out)).read_to_end(&mut v));
     assert_eq!(v, b"foobar".to_vec());

@@ -118,13 +118,10 @@ fn check_hard_link(
         },
 
         other => panic!(
-            "inconsistent link checks: old_start='{:?}', old_path='{}', new_start='{:?}', \
-             new_path='{}':\n{:#?}",
-            old_start,
+            "inconsistent link checks: old_start='{old_start:?}', old_path='{}', new_start='{new_start:?}', \
+             new_path='{}':\n{other:#?}",
             old_path.display(),
-            new_start,
-            new_path.display(),
-            other
+            new_path.display()
         ),
     }
 }

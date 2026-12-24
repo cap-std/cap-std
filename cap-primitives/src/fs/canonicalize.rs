@@ -37,7 +37,7 @@ fn check_canonicalize(start: &fs::File, path: &Path, result: &io::Result<PathBuf
             other => {
                 // TODO: Checking in the case it does end with ".".
                 if !path.to_string_lossy().ends_with("/.") {
-                    panic!("inconsistent canonicalize checks: {:?}", other);
+                    panic!("inconsistent canonicalize checks: {other:?}");
                 }
             }
         }
@@ -54,8 +54,7 @@ fn check_canonicalize(start: &fs::File, path: &Path, result: &io::Result<PathBuf
                 assert_eq!(
                     check_abspath,
                     result_abspath,
-                    "incorrect canonicalization: start='{:?}' path='{}' result='{}'",
-                    start,
+                    "incorrect canonicalization: start='{start:?}' path='{}' result='{}'",
                     path.display(),
                     canonical_path.display()
                 );
@@ -63,8 +62,7 @@ fn check_canonicalize(start: &fs::File, path: &Path, result: &io::Result<PathBuf
                 // a canonicalized path leads to `\\?\` extended path prefix differences.
                 assert!(
                     result_abspath.starts_with(start_abspath),
-                    "sandbox escape: start='{:?}' path='{}' result='{}'",
-                    start,
+                    "sandbox escape: start='{start:?}' path='{}' result='{}'",
                     path.display(),
                     canonical_path.display()
                 );

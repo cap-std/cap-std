@@ -80,10 +80,8 @@ fn check_set_permissions(
         (Err(_), Err(_), Err(_)) => (),
 
         other => panic!(
-            "inconsistent set_permissions checks: start='{:?}' path='{}':\n{:#?}",
-            start,
+            "inconsistent set_permissions checks: start='{start:?}' path='{}':\n{other:#?}",
             path.display(),
-            other,
         ),
     }
 }

@@ -72,13 +72,9 @@ fn check_create_dir(
                             assert_eq!(
                                 kind,
                                 unchecked_kind,
-                                "unexpected error kind from create_dir start='{:?}', \
-                                 path='{}':\nstat_before={:#?}\nresult={:#?}\nstat_after={:#?}",
-                                start,
-                                path.display(),
-                                stat_before,
-                                result,
-                                stat_after
+                                "unexpected error kind from create_dir start='{start:?}', \
+                                 path='{}':\nstat_before={stat_before:#?}\nresult={result:#?}\nstat_after={stat_after:#?}",
+                                path.display()
                             );
                             assert_eq!(message, unchecked_message);
                         }
@@ -95,10 +91,8 @@ fn check_create_dir(
         }
 
         other => panic!(
-            "inconsistent create_dir checks: start='{:?}' path='{}':\n{:#?}",
-            start,
+            "inconsistent create_dir checks: start='{start:?}' path='{}':\n{other:#?}",
             path.display(),
-            other,
         ),
     }
 }

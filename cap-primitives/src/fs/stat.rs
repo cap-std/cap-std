@@ -52,7 +52,7 @@ fn check_stat(
                     Err((PermissionDenied, canon_message)) => {
                         assert_eq!(message, canon_message);
                     }
-                    err => panic!("stat failed where canonicalize succeeded: {:?}", err),
+                    err => panic!("stat failed where canonicalize succeeded: {err:?}"),
                 }
             } else {
                 // TODO: Check that stat in the no-follow case got the right
@@ -65,17 +65,14 @@ fn check_stat(
             assert_eq!(
                 message,
                 unchecked_message,
-                "start='{:?}', path='{:?}'",
-                start,
+                "start='{start:?}', path='{:?}'",
                 path.display()
             );
         }
 
         other => panic!(
-            "unexpected result from stat start='{:?}', path='{}':\n{:#?}",
-            start,
+            "unexpected result from stat start='{start:?}', path='{}':\n{other:#?}",
             path.display(),
-            other,
         ),
     }
 }

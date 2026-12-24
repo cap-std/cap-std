@@ -412,10 +412,10 @@ impl DirExt for cap_std::fs::Dir {
 impl DirExtUtf8 for cap_std::fs_utf8::Dir {
     #[inline]
     fn set_atime<P: AsRef<Utf8Path>>(&self, path: P, atime: SystemTimeSpec) -> io::Result<()> {
-        let path = from_utf8(path.as_ref())?;
+        let path = &from_utf8(path.as_ref())?;
         set_times(
             &self.as_filelike_view::<std::fs::File>(),
-            &path,
+            path,
             Some(atime),
             None,
         )
@@ -423,10 +423,10 @@ impl DirExtUtf8 for cap_std::fs_utf8::Dir {
 
     #[inline]
     fn set_mtime<P: AsRef<Utf8Path>>(&self, path: P, mtime: SystemTimeSpec) -> io::Result<()> {
-        let path = from_utf8(path.as_ref())?;
+        let path = &from_utf8(path.as_ref())?;
         set_times(
             &self.as_filelike_view::<std::fs::File>(),
-            &path,
+            path,
             None,
             Some(mtime),
         )
@@ -439,10 +439,10 @@ impl DirExtUtf8 for cap_std::fs_utf8::Dir {
         atime: Option<SystemTimeSpec>,
         mtime: Option<SystemTimeSpec>,
     ) -> io::Result<()> {
-        let path = from_utf8(path.as_ref())?;
+        let path = &from_utf8(path.as_ref())?;
         set_times(
             &self.as_filelike_view::<std::fs::File>(),
-            &path,
+            path,
             atime,
             mtime,
         )
@@ -455,10 +455,10 @@ impl DirExtUtf8 for cap_std::fs_utf8::Dir {
         atime: Option<SystemTimeSpec>,
         mtime: Option<SystemTimeSpec>,
     ) -> io::Result<()> {
-        let path = from_utf8(path.as_ref())?;
+        let path = &from_utf8(path.as_ref())?;
         set_times_nofollow(
             &self.as_filelike_view::<std::fs::File>(),
-            &path,
+            path,
             atime,
             mtime,
         )
@@ -610,7 +610,7 @@ impl DirExtUtf8 for cap_std::fs_utf8::Dir {
 
 #[cfg(all(feature = "std", feature = "fs_utf8"))]
 #[cfg(not(feature = "arf_strings"))]
-fn from_utf8<'a>(path: &'a Utf8Path) -> io::Result<&'a Path> {
+fn from_utf8(path: &Utf8Path) -> io::Result<&Path> {
     Ok(path.as_std_path())
 }
 
