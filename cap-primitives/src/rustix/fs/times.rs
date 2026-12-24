@@ -6,7 +6,7 @@ use std::os::fd::BorrowedFd;
 use std::path::Path;
 use std::{fs, io};
 
-#[expect(
+#[allow(
     clippy::useless_conversion,
     clippy::unnecessary_fallible_conversions,
     reason = "portability"
