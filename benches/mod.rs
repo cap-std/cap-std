@@ -437,7 +437,7 @@ fn copy_4b(b: &mut test::Bencher) {
 
     let dir = cap_tempfile::tempdir(ambient_authority()).unwrap();
 
-    dir.write("file", &vec![1u8; 0x4]).unwrap();
+    dir.write("file", vec![1u8; 0x4]).unwrap();
 
     b.iter(|| {
         dir.copy("file", &dir, "copy").unwrap();
@@ -450,7 +450,7 @@ fn copy_4b_baseline(b: &mut test::Bencher) {
 
     let file = dir.path().join("file");
     let copy = dir.path().join("copy");
-    fs::write(&file, &vec![1u8; 0x4]).unwrap();
+    fs::write(&file, vec![1u8; 0x4]).unwrap();
 
     b.iter(|| {
         fs::copy(&file, &copy).unwrap();
@@ -463,7 +463,7 @@ fn copy_4k(b: &mut test::Bencher) {
 
     let dir = cap_tempfile::tempdir(ambient_authority()).unwrap();
 
-    dir.write("file", &vec![1u8; 0x1000]).unwrap();
+    dir.write("file", vec![1u8; 0x1000]).unwrap();
 
     b.iter(|| {
         dir.copy("file", &dir, "copy").unwrap();
@@ -476,7 +476,7 @@ fn copy_4k_baseline(b: &mut test::Bencher) {
 
     let file = dir.path().join("file");
     let copy = dir.path().join("copy");
-    fs::write(&file, &vec![1u8; 0x1000]).unwrap();
+    fs::write(&file, vec![1u8; 0x1000]).unwrap();
 
     b.iter(|| {
         fs::copy(&file, &copy).unwrap();
@@ -489,7 +489,7 @@ fn copy_4m(b: &mut test::Bencher) {
 
     let dir = cap_tempfile::tempdir(ambient_authority()).unwrap();
 
-    dir.write("file", &vec![1u8; 0x400000]).unwrap();
+    dir.write("file", vec![1u8; 0x400000]).unwrap();
 
     b.iter(|| {
         dir.copy("file", &dir, "copy").unwrap();
@@ -502,7 +502,7 @@ fn copy_4m_baseline(b: &mut test::Bencher) {
 
     let file = dir.path().join("file");
     let copy = dir.path().join("copy");
-    fs::write(&file, &vec![1u8; 0x400000]).unwrap();
+    fs::write(&file, vec![1u8; 0x400000]).unwrap();
 
     b.iter(|| {
         fs::copy(&file, &copy).unwrap();
