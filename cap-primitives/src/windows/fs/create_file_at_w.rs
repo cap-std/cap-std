@@ -77,6 +77,7 @@ const FILE_ATTRIBUTE_VALID_FLAGS: FILE_FLAGS_AND_ATTRIBUTES = FILE_ATTRIBUTE_EA
 /// reported on it, but we nonetheless don't want Rust code built on cap-std to end up getting
 /// blamed for those third-party bugs.
 #[allow(non_snake_case)]
+#[expect(clippy::too_many_arguments, reason = "yes, but it matches windows")]
 pub unsafe fn CreateFileAtW(
     dir: HANDLE,
     lpfilename: &[u16],
