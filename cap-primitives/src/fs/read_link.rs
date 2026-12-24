@@ -79,10 +79,8 @@ fn check_read_link(
         }
 
         other => panic!(
-            "unexpected result from read_link start='{:?}', path='{}':\n{:#?}",
-            start,
+            "unexpected result from read_link start='{start:?}', path='{}':\n{other:#?}",
             path.display(),
-            other,
         ),
     }
 }

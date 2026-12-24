@@ -103,10 +103,7 @@ fn check_rename(
                     assert_eq!(message, unchecked_message);
                     */
                 }
-                other => panic!(
-                    "unsandboxed rename success:\n{:#?}\n{:?} {:?}",
-                    other, kind, message
-                ),
+                other => panic!("unsandboxed rename success:\n{other:#?}\n{kind:?} {message:?}"),
             },
             (Err((_old_canon_kind, _old_canon_message)), _) => {
                 /* TODO: Check error messages.

@@ -73,17 +73,14 @@ fn check_access(
             assert_eq!(
                 message,
                 unchecked_message,
-                "start='{:?}', path='{:?}'",
-                start,
+                "start='{start:?}', path='{:?}'",
                 path.display()
             );
         }
 
         other => panic!(
-            "unexpected result from access start='{:?}', path='{}':\n{:#?}",
-            start,
+            "unexpected result from access start='{start:?}', path='{}':\n{other:#?}",
             path.display(),
-            other,
         ),
     }
 }

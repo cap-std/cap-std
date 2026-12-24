@@ -85,9 +85,8 @@ fn check_remove_dir(
                         // TODO: Checking in the case it does end with ".".
                         if !path.to_string_lossy().ends_with(".") {
                             panic!(
-                                "unsandboxed remove_dir success on start={:?} path={:?}; expected \
-                                 {:?}: {}",
-                                start, path, kind, message
+                                "unsandboxed remove_dir success on start={start:?} path={path:?}; expected \
+                                 {kind:?}: {message}"
                             );
                         }
                     }
@@ -102,18 +101,15 @@ fn check_remove_dir(
         }
 
         other => panic!(
-            "inconsistent remove_dir checks: start='{:?}' path='{}':\n{:#?}",
-            start,
+            "inconsistent remove_dir checks: start='{start:?}' path='{}':\n{other:#?}",
             path.display(),
-            other,
         ),
     }
 
     match stat_after {
         Ok(unchecked_metadata) => match &result {
             Ok(()) => panic!(
-                "file still exists after remove_dir start='{:?}', path='{}'",
-                start,
+                "file still exists after remove_dir start='{start:?}', path='{}'",
                 path.display()
             ),
             Err(e) => match e.kind() {
@@ -123,10 +119,8 @@ fn check_remove_dir(
                 | InvalidInput // `remove_dir(".")` apparently returns `EINVAL`
                 | Other => (),
                 _ => panic!(
-                    "unexpected error remove_dir'ing start='{:?}', path='{}': {:?}",
-                    start,
-                    path.display(),
-                    e
+                    "unexpected error remove_dir'ing start='{start:?}', path='{}': {e:?}",
+                    path.display()
                 ),
             },
         },

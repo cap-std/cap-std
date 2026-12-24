@@ -61,11 +61,8 @@ fn check_open(
                 assert!(options.create || options.create_new);
             } else {
                 panic!(
-                    "unexpected success opening start='{:?}', path='{}'; expected {:?}; got {:?}",
-                    start,
-                    path.display(),
-                    unchecked_error,
-                    result_file
+                    "unexpected success opening start='{start:?}', path='{}'; expected {unchecked_error:?}; got {result_file:?}",
+                    path.display()
                 );
             }
         }
@@ -73,10 +70,8 @@ fn check_open(
             io::ErrorKind::PermissionDenied | io::ErrorKind::InvalidInput => (),
             io::ErrorKind::AlreadyExists if options.create_new => (),
             _ => panic!(
-                "unexpected error opening start='{:?}', path='{}': {:?}",
-                start,
-                path.display(),
-                result_error
+                "unexpected error opening start='{start:?}', path='{}': {result_error:?}",
+                path.display()
             ),
         },
         (Err(result_error), Err(_unchecked_error)) => match result_error.kind() {
@@ -98,8 +93,7 @@ fn check_open(
             if let Some(start_path) = file_path(start) {
                 assert!(
                     result_path.starts_with(start_path),
-                    "sandbox escape: start='{:?}' result='{}'",
-                    start,
+                    "sandbox escape: start='{start:?}' result='{}'",
                     result_path.display()
                 );
             }
