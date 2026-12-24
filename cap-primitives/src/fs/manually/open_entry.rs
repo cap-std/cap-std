@@ -4,6 +4,10 @@ use std::ffi::OsStr;
 use std::path::PathBuf;
 use std::{fs, io};
 
+#[cfg_attr(
+    not(windows),
+    expect(clippy::ignored_unit_patterns, reason = "portability")
+)]
 pub(crate) fn open_entry(
     start: &fs::File,
     path: &OsStr,
@@ -24,6 +28,6 @@ pub(crate) fn open_entry(
         }
         Err(OpenUncheckedError::NotFound(err))
         | Err(OpenUncheckedError::Other(err))
-        | Err(OpenUncheckedError::Symlink(err, _)) => Err(err),
+        | Err(OpenUncheckedError::Symlink(err, ())) => Err(err),
     }
 }

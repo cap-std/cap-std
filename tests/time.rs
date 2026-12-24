@@ -78,18 +78,11 @@ fn instant_math_is_associative() {
     assert_eq!((now + offset) - now, (now - now) + offset);
 }
 
-// Ignore this test for now. As of rust-lang/rust#89926, Rust no longer panics
-// on this test.
-//
-// TODO: Once our MSRV no longer contains the old behavior, we should update
-// to the latest version of this test.
 #[test]
-#[should_panic]
-#[ignore]
-fn instant_duration_since_panic() {
-    let clock = MonotonicClock::new(ambient_authority());
-    let a = clock.now();
-    (a - Duration::new(1, 0)).duration_since(a);
+fn instant_duration_since_saturates() {
+    let a = MonotonicClock::new(ambient_authority()).now();
+    let _ = (a - Duration::new(1, 0)).duration_since(a);
+    assert_eq!((a - Duration::new(1, 0)).duration_since(a), Duration::ZERO);
 }
 
 #[test]

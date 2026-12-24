@@ -76,7 +76,7 @@ pub(crate) fn reopen_impl(file: &fs::File, options: &OpenOptions) -> io::Result<
             | SECURITY_IMPERSONATION))
         != 0
     {
-        return Err(io::Error::new(io::ErrorKind::Other, "Can't reopen file"));
+        return Err(io::Error::other("Can't reopen file"));
     }
 
     let new_share_mode =

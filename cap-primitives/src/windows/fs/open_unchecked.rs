@@ -110,7 +110,7 @@ fn open_at(start: &fs::File, path: &Path, opts: &OpenOptions) -> io::Result<fs::
             )
         };
         if handle != INVALID_HANDLE_VALUE {
-            Ok(unsafe { fs::File::from_raw_handle(handle as _) })
+            Ok(unsafe { fs::File::from_raw_handle(handle.cast()) })
         } else {
             Err(io::Error::last_os_error())
         }

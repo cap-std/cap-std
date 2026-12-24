@@ -67,10 +67,10 @@ pub fn got_symlink_permission(tmpdir: &TempDir) -> bool {
     }
     let link = "some_hopefully_unique_link_name";
 
-    match symlink_file(r"nonexisting_target", tmpdir, link) {
+    match symlink_file("nonexisting_target", tmpdir, link) {
         // ERROR_PRIVILEGE_NOT_HELD = 1314
         Err(ref err) if err.raw_os_error() == Some(1314) => false,
-        Ok(_) | Err(_) => true,
+        Ok(()) | Err(_) => true,
     }
 }
 
@@ -661,11 +661,10 @@ fn recursive_rmdir_of_file_symlink() {
 
     let f1 = "f1";
     let f2 = "f2";
-    check!(check!(tmpdir.create(&f1)).write(b"foo"));
-    check!(symlink_file(&f1, &tmpdir, &f2));
-    match tmpdir.remove_dir_all(&f2) {
-        Ok(..) => panic!("wanted a failure"),
-        Err(..) => {}
+    check!(check!(tmpdir.create(f1)).write(b"foo"));
+    check!(symlink_file(f1, &tmpdir, f2));
+    if let Ok(..) = tmpdir.remove_dir_all(f2) {
+        panic!("wanted a failure")
     }
 }
 
@@ -732,7 +731,7 @@ fn unicode_path_is_dir() {
     assert!(!tmpdir.is_dir(Path::new("test/stdtest/fs.rs")));
 
     let mut dirpath = PathBuf::new();
-    dirpath.push("test-가一ー你好");
+    dirpath.push("test-\u{ac00}\u{4e00}\u{30fc}\u{4f60}\u{597d}");
     check!(tmpdir.create_dir(&dirpath));
     assert!(tmpdir.is_dir(&dirpath));
 
@@ -751,10 +750,12 @@ fn unicode_path_exists() {
     assert!(!tmpdir.exists(Path::new("test/nonexistent-bogus-path")));
 
     let unicode = PathBuf::new();
-    let unicode = unicode.join("test-각丁ー再见");
+    let unicode = unicode.join("test-\u{ac01}\u{4e01}\u{30fc}\u{518d}\u{89c1}");
     check!(tmpdir.create_dir(&unicode));
     assert!(tmpdir.exists(unicode));
-    assert!(!tmpdir.exists(Path::new("test/unicode-bogus-path-각丁ー再见")));
+    assert!(!tmpdir.exists(Path::new(
+        "test/unicode-bogus-path-\u{ac01}\u{4e01}\u{30fc}\u{518d}\u{89c1}"
+    )));
 }
 
 #[test]
@@ -1307,7 +1308,7 @@ fn write_then_read() {
         "stream did not contain valid UTF-8"
     );
 
-    let s = "𐁁𐀓𐀠𐀴𐀍";
+    let s = "\u{10041}\u{10013}\u{10020}\u{10034}\u{1000d}";
     check!(tmpdir.write("utf8", s.as_bytes()));
     let string = check!(tmpdir.read_to_string("utf8"));
     assert_eq!(string, s);
@@ -1607,7 +1608,6 @@ fn symlink_hard_link() {
 #[cfg(windows)]
 fn create_dir_long_paths() {
     use std::ffi::OsStr;
-    use std::iter;
     use std::os::windows::ffi::OsStrExt;
     const PATH_LEN: usize = 247;
 
@@ -1623,7 +1623,7 @@ fn create_dir_long_paths() {
         return;
     }
     // Increase the length of the path.
-    path.extend(iter::repeat(OsStr::new("a")).take(PATH_LEN - utf16_len));
+    path.extend(std::iter::repeat_n(OsStr::new("a"), PATH_LEN - utf16_len));
 
     // This should succeed.
     tmpdir.create_dir(&path).unwrap();

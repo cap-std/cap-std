@@ -35,7 +35,7 @@ pub(crate) fn open_impl(
 fn file_prefix(path: &Path) -> Option<&OsStr> {
     path.file_name()
         .map(split_file_at_dot)
-        .and_then(|(before, _after)| Some(before))
+        .map(|(before, _after)| before)
 }
 
 // This code is derived from

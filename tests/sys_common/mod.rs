@@ -72,21 +72,20 @@ pub fn symlink_supported() -> bool {
     std::fs::write(&src, "").unwrap();
     let dst = dir.path().join("symlink_dst");
     let result = match std::os::windows::fs::symlink_file(&src, &dst) {
-        Ok(_) => {
+        Ok(()) => {
             std::fs::remove_file(&dst).unwrap();
             true
         }
         Err(e) => {
             eprintln!(
-                "symlinks not supported: {:?}\n\
-                 Windows 10 users should enable developer mode.",
-                e
+                "symlinks not supported: {e:?}\n\
+                 Windows 10 users should enable developer mode."
             );
             false
         }
     };
     std::fs::remove_file(&src).unwrap();
-    return result;
+    result
 }
 
 #[cfg(not(windows))]
