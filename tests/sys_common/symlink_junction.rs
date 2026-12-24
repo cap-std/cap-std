@@ -134,9 +134,8 @@ fn symlink_junction_inner(original: &Path, dir: &Dir, junction: &Path) -> io::Re
         let mut i = 0;
         for c in iter {
             if i >= reparse_target_slice.len() {
-                return Err(io::Error::new(
+                return Err(io::Error::other(
                     // TODO: use io::ErrorKind::InvalidFilename when io_error_more is stabilized
-                    io::ErrorKind::Other,
                     "Input filename is too long",
                 ));
             }
@@ -150,7 +149,7 @@ fn symlink_junction_inner(original: &Path, dir: &Dir, junction: &Path) -> io::Re
 
         let mut ret = 0;
         cvt(windows_sys::Win32::System::IO::DeviceIoControl(
-            h as _,
+            h.cast(),
             windows_sys::Win32::System::Ioctl::FSCTL_SET_REPARSE_POINT,
             data_ptr.cast(),
             (*db).ReparseDataLength + 8,
@@ -215,9 +214,8 @@ fn symlink_junction_inner_utf8(
         let mut i = 0;
         for c in iter {
             if i >= reparse_target_slice.len() {
-                return Err(io::Error::new(
+                return Err(io::Error::other(
                     // TODO: use io::ErrorKind::InvalidFilename when io_error_more is stabilized
-                    io::ErrorKind::Other,
                     "Input filename is too long",
                 ));
             }
@@ -231,7 +229,7 @@ fn symlink_junction_inner_utf8(
 
         let mut ret = 0;
         cvt(windows_sys::Win32::System::IO::DeviceIoControl(
-            h as _,
+            h.cast(),
             windows_sys::Win32::System::Ioctl::FSCTL_SET_REPARSE_POINT,
             data_ptr.cast(),
             (*db).ReparseDataLength + 8,

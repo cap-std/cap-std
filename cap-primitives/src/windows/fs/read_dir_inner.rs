@@ -19,7 +19,7 @@ impl ReadDirInner {
     }
 
     pub(crate) fn read_base_dir(start: &fs::File) -> io::Result<Self> {
-        Self::new_unchecked(&start, Component::CurDir.as_ref())
+        Self::new_unchecked(start, Component::CurDir.as_ref())
     }
 
     pub(crate) fn new_unchecked(start: &fs::File, path: &Path) -> io::Result<Self> {

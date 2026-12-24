@@ -661,11 +661,10 @@ fn recursive_rmdir_of_file_symlink() {
 
     let f1 = "f1";
     let f2 = "f2";
-    check!(check!(tmpdir.create(&f1)).write(b"foo"));
-    check!(symlink_file(&f1, &tmpdir, &f2));
-    match tmpdir.remove_dir_all(&f2) {
-        Ok(..) => panic!("wanted a failure"),
-        Err(..) => {}
+    check!(check!(tmpdir.create(f1)).write(b"foo"));
+    check!(symlink_file(f1, &tmpdir, f2));
+    if let Ok(..) = tmpdir.remove_dir_all(f2) {
+        panic!("wanted a failure")
     }
 }
 
@@ -1609,7 +1608,6 @@ fn symlink_hard_link() {
 #[cfg(windows)]
 fn create_dir_long_paths() {
     use std::ffi::OsStr;
-    use std::iter;
     use std::os::windows::ffi::OsStrExt;
     const PATH_LEN: usize = 247;
 
@@ -1625,7 +1623,7 @@ fn create_dir_long_paths() {
         return;
     }
     // Increase the length of the path.
-    path.extend(iter::repeat(OsStr::new("a")).take(PATH_LEN - utf16_len));
+    path.extend(std::iter::repeat_n(OsStr::new("a"), PATH_LEN - utf16_len));
 
     // This should succeed.
     tmpdir.create_dir(&path).unwrap();

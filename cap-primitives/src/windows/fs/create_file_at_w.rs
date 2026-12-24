@@ -105,7 +105,7 @@ pub unsafe fn CreateFileAtW(
     if htemplatefile != 0 as HANDLE {
         unsafe {
             SetLastError(ERROR_NOT_SUPPORTED);
-            return HandleOrInvalid::from_raw_handle(INVALID_HANDLE_VALUE as _);
+            return HandleOrInvalid::from_raw_handle(INVALID_HANDLE_VALUE.cast());
         }
     }
 
@@ -120,7 +120,7 @@ pub unsafe fn CreateFileAtW(
         TRUNCATE_EXISTING => FILE_OVERWRITE,
         _ => unsafe {
             SetLastError(ERROR_INVALID_PARAMETER);
-            return HandleOrInvalid::from_raw_handle(INVALID_HANDLE_VALUE as _);
+            return HandleOrInvalid::from_raw_handle(INVALID_HANDLE_VALUE.cast());
         },
     };
 
@@ -133,14 +133,14 @@ pub unsafe fn CreateFileAtW(
     } else {
         unsafe {
             SetLastError(ERROR_INVALID_PARAMETER);
-            return HandleOrInvalid::from_raw_handle(INVALID_HANDLE_VALUE as _);
+            return HandleOrInvalid::from_raw_handle(INVALID_HANDLE_VALUE.cast());
         }
     };
     let length: u16 = match byte_length.try_into() {
         Ok(length) => length,
         Err(_) => unsafe {
             SetLastError(ERROR_INVALID_NAME);
-            return HandleOrInvalid::from_raw_handle(INVALID_HANDLE_VALUE as _);
+            return HandleOrInvalid::from_raw_handle(INVALID_HANDLE_VALUE.cast());
         },
     };
     let mut unicode_string = UNICODE_STRING {
@@ -163,10 +163,10 @@ pub unsafe fn CreateFileAtW(
     // the expected behavior on Windows.
     let mut attributes = 0;
     if dwflagsandattributes & FILE_FLAG_POSIX_SEMANTICS != 0 {
-        attributes |= OBJ_CASE_INSENSITIVE as u32;
+        attributes |= OBJ_CASE_INSENSITIVE;
     };
     if !lpsecurityattributes.is_null() && unsafe { (*lpsecurityattributes).bInheritHandle } != 0 {
-        attributes |= OBJ_INHERIT as u32;
+        attributes |= OBJ_INHERIT;
     }
 
     // Compute the `objectattributes` argument to `NtCreateFile`.
@@ -193,7 +193,7 @@ pub unsafe fn CreateFileAtW(
             SECURITY_DYNAMIC_TRACKING
         } else {
             SECURITY_STATIC_TRACKING
-        } as u8;
+        };
         qos.EffectiveOnly = ((dwflagsandattributes & SECURITY_EFFECTIVE_ONLY) != 0) as _;
 
         objectattributes.SecurityQualityOfService =
@@ -249,7 +249,7 @@ pub unsafe fn CreateFileAtW(
         unsafe {
             // TODO: How should we handle FILE_FLAG_SESSION_AWARE?
             SetLastError(ERROR_NOT_SUPPORTED);
-            return HandleOrInvalid::from_raw_handle(INVALID_HANDLE_VALUE as _);
+            return HandleOrInvalid::from_raw_handle(INVALID_HANDLE_VALUE.cast());
         }
     }
     if dwflagsandattributes & FILE_FLAG_SEQUENTIAL_SCAN != 0 {
@@ -264,7 +264,7 @@ pub unsafe fn CreateFileAtW(
         NtCreateFile(
             &mut handle,
             desiredaccess,
-            &mut objectattributes,
+            &objectattributes,
             &mut iostatusblock,
             null_mut(),
             fileattributes,
@@ -306,5 +306,5 @@ pub unsafe fn CreateFileAtW(
         }
     }
 
-    unsafe { HandleOrInvalid::from_raw_handle(handle as _) }
+    unsafe { HandleOrInvalid::from_raw_handle(handle.cast()) }
 }
