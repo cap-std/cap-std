@@ -129,7 +129,7 @@ pub(crate) fn copy_impl(
     // using `fclonefileat`.
     let clonefile_result = fclonefileat(&reader, to_start, to_path, CloneFlags::empty());
     match clonefile_result {
-        Ok(_) => return Ok(reader_metadata.len()),
+        Ok(()) => return Ok(reader_metadata.len()),
         Err(err) => match err {
             // `fclonefileat` will fail on non-APFS volumes, if the
             // destination already exists, or if the source and destination

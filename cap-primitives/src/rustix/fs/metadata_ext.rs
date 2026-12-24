@@ -90,7 +90,12 @@ impl ImplMetadataExt {
 
     /// Constructs a new instance of `Metadata` from the given `Stat`.
     #[inline]
-    #[allow(unused_comparisons, clippy::absurd_extreme_comparisons)] // NB: rust-lang/rust#115823 requires this here instead of on `st_dev` processing below
+    // NB: rust-lang/rust#115823 requires this here instead of on `st_dev` processing below
+    #[allow(
+        unused_comparisons,
+        clippy::absurd_extreme_comparisons,
+        clippy::unnecessary_fallible_conversions
+    )]
     pub(crate) fn from_rustix(stat: Stat) -> Metadata {
         Metadata {
             file_type: ImplFileTypeExt::from_raw_mode(stat.st_mode as RawMode),

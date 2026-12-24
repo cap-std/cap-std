@@ -17,11 +17,11 @@ pub(crate) fn file_path_by_searching(file: &fs::File) -> Option<PathBuf> {
         // Open `..`.
         let mut iter =
             read_dir_unchecked(&base, Component::ParentDir.as_ref(), FollowSymlinks::No).ok()?;
-        let metadata = Metadata::from_file(&*base).ok()?;
+        let metadata = Metadata::from_file(&base).ok()?;
 
         // Search the children until we find one with matching metadata, and
         // then record its name.
-        while let Some(child) = iter.next() {
+        for child in iter.by_ref() {
             let child = child.ok()?;
             if child.is_same_file(&metadata).ok()? {
                 // Found a match. Record the name and continue to the next component.
