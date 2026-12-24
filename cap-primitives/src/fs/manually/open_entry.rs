@@ -4,7 +4,10 @@ use std::ffi::OsStr;
 use std::path::PathBuf;
 use std::{fs, io};
 
-#[cfg_attr(not(windows), expect(clippy::ignored_unit_patterns, reason = "portability"))]
+#[cfg_attr(
+    not(windows),
+    expect(clippy::ignored_unit_patterns, reason = "portability")
+)]
 pub(crate) fn open_entry(
     start: &fs::File,
     path: &OsStr,

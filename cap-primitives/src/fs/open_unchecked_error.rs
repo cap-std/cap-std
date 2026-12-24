@@ -19,7 +19,10 @@ pub(crate) enum SymlinkKind {
 
 impl OpenUncheckedError {
     #[allow(dead_code)]
-    #[cfg_attr(not(windows), expect(clippy::ignored_unit_patterns, reason = "portability"))]
+    #[cfg_attr(
+        not(windows),
+        expect(clippy::ignored_unit_patterns, reason = "portability")
+    )]
     pub(crate) fn kind(&self) -> io::ErrorKind {
         match self {
             Self::Other(err) | Self::Symlink(err, _) | Self::NotFound(err) => err.kind(),
@@ -28,7 +31,10 @@ impl OpenUncheckedError {
 }
 
 impl From<OpenUncheckedError> for io::Error {
-    #[cfg_attr(not(windows), expect(clippy::ignored_unit_patterns, reason = "portability"))]
+    #[cfg_attr(
+        not(windows),
+        expect(clippy::ignored_unit_patterns, reason = "portability")
+    )]
     fn from(error: OpenUncheckedError) -> Self {
         match error {
             OpenUncheckedError::Other(err)
