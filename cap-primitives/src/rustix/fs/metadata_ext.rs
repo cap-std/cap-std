@@ -105,21 +105,27 @@ impl ImplMetadataExt {
             #[cfg(target_os = "wasi")]
             permissions: ImplPermissionsExt::default(),
 
-            #[cfg(not(target_os = "wasi"))]
+            #[cfg(not(any(target_os = "wasi", target_os = "hurd")))]
             modified: system_time_from_rustix(
                 stat.st_mtime.try_into().unwrap(),
                 stat.st_mtime_nsec as _,
             ),
-            #[cfg(not(target_os = "wasi"))]
+            #[cfg(not(any(target_os = "wasi", target_os = "hurd")))]
             accessed: system_time_from_rustix(
                 stat.st_atime.try_into().unwrap(),
                 stat.st_atime_nsec as _,
             ),
 
-            #[cfg(target_os = "wasi")]
-            modified: system_time_from_rustix(stat.st_mtim.tv_sec, stat.st_mtim.tv_nsec as _),
-            #[cfg(target_os = "wasi")]
-            accessed: system_time_from_rustix(stat.st_atim.tv_sec, stat.st_atim.tv_nsec as _),
+            #[cfg(any(target_os = "wasi", target_os = "hurd"))]
+            modified: system_time_from_rustix(
+                stat.st_mtim.tv_sec.into(),
+                stat.st_mtim.tv_nsec as _,
+            ),
+            #[cfg(any(target_os = "wasi", target_os = "hurd"))]
+            accessed: system_time_from_rustix(
+                stat.st_atim.tv_sec.into(),
+                stat.st_atim.tv_nsec as _,
+            ),
 
             #[cfg(any(
                 target_os = "freebsd",
@@ -180,18 +186,30 @@ impl ImplMetadataExt {
                 },
                 #[cfg(not(target_os = "wasi"))]
                 size: u64::try_from(stat.st_size).unwrap(),
-                #[cfg(not(target_os = "wasi"))]
+                #[cfg(not(any(target_os = "wasi", target_os = "hurd")))]
                 atime: i64::try_from(stat.st_atime).unwrap(),
-                #[cfg(not(target_os = "wasi"))]
+                #[cfg(target_os = "hurd")]
+                atime: i64::try_from(stat.st_atim.tv_sec).unwrap(),
+                #[cfg(not(any(target_os = "wasi", target_os = "hurd")))]
                 atime_nsec: stat.st_atime_nsec as _,
-                #[cfg(not(target_os = "wasi"))]
+                #[cfg(target_os = "hurd")]
+                atime_nsec: stat.st_atim.tv_nsec as _,
+                #[cfg(not(any(target_os = "wasi", target_os = "hurd")))]
                 mtime: i64::try_from(stat.st_mtime).unwrap(),
-                #[cfg(not(target_os = "wasi"))]
+                #[cfg(target_os = "hurd")]
+                mtime: i64::try_from(stat.st_mtim.tv_sec).unwrap(),
+                #[cfg(not(any(target_os = "wasi", target_os = "hurd")))]
                 mtime_nsec: stat.st_mtime_nsec as _,
-                #[cfg(not(target_os = "wasi"))]
+                #[cfg(target_os = "hurd")]
+                mtime_nsec: stat.st_mtim.tv_nsec as _,
+                #[cfg(not(any(target_os = "wasi", target_os = "hurd")))]
                 ctime: i64::try_from(stat.st_ctime).unwrap(),
-                #[cfg(not(target_os = "wasi"))]
+                #[cfg(target_os = "hurd")]
+                ctime: i64::try_from(stat.st_ctim.tv_sec).unwrap(),
+                #[cfg(not(any(target_os = "wasi", target_os = "hurd")))]
                 ctime_nsec: stat.st_ctime_nsec as _,
+                #[cfg(target_os = "hurd")]
+                ctime_nsec: stat.st_ctim.tv_nsec as _,
                 #[cfg(not(target_os = "wasi"))]
                 blksize: u64::try_from(stat.st_blksize).unwrap(),
                 #[cfg(not(target_os = "wasi"))]
