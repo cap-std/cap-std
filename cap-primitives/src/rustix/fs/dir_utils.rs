@@ -151,6 +151,7 @@ pub(crate) const fn target_o_path() -> OFlags {
         target_os = "wasi",
         target_os = "illumos",
         target_os = "solaris",
+        target_os = "hurd",
     ))]
     {
         OFlags::empty()

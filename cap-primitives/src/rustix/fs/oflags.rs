@@ -31,7 +31,8 @@ pub(in super::super) fn compute_oflags(options: &OpenOptions) -> io::Result<OFla
         target_os = "watchos",
         target_os = "visionos",
         target_os = "freebsd",
-        target_os = "fuchsia"
+        target_os = "fuchsia",
+        target_os = "hurd",
     )))]
     if options.rsync {
         oflags |= OFlags::RSYNC;
